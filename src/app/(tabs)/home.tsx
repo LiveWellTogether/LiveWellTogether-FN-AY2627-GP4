@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { generateDailyGoals, type DailyGoal } from '@/lib/goals';
+import { currentStreak } from '@/lib/progress';
 import { useAppState } from '@/state/app-state';
 
 type GoalRowProps = {
@@ -58,9 +59,10 @@ function GoalRow({ goal, done, onToggle }: GoalRowProps) {
 export default function HomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { profile, settings, completedGoalIds, toggleGoal, mealLog, activityLog } = useAppState();
+  const { profile, settings, completedGoalIds, toggleGoal, mealLog, activityLog, history } = useAppState();
 
   const goals = useMemo(() => generateDailyGoals(profile), [profile]);
+  const streak = currentStreak(history);
   const doneCount = goals.filter((goal) => completedGoalIds.includes(goal.id)).length;
   const activeMinutes = activityLog.reduce((total, entry) => total + entry.minutes, 0);
   const allDone = doneCount === goals.length;
@@ -91,9 +93,19 @@ export default function HomeScreen() {
       <ThemedText type="small" themeColor="textSecondary" center>
         {t('home.logged', { meals: mealLog.length, minutes: activeMinutes })}
       </ThemedText>
+      {streak > 0 ? (
+        <ThemedText type="smallBold" themeColor="accent" center>
+          {t('home.streak', { n: streak })}
+        </ThemedText>
+      ) : null}
 
       <Button label={t('home.logMeal')} onPress={() => router.push('/meal-log')} />
-      {/* Simple mode keeps one big button; the tab bar still reaches everything else. */}
+      <Button
+        label={t('home.viewProgress')}
+        variant="secondary"
+        onPress={() => router.push('/progress')}
+      />
+      {/* Simple mode keeps the two big buttons; the tab bar still reaches everything else. */}
       {settings.simpleMode ? null : (
         <>
           <Button

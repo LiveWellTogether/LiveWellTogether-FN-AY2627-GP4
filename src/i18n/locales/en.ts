@@ -8,10 +8,21 @@ export const en = {
     remove: 'Remove',
     close: 'Close',
     optional: 'optional',
+    save: 'Save',
+    edit: 'Edit',
+    saved: 'Saved',
   },
   language: { title: 'Language' },
-  tabs: { home: 'Home', meals: 'Meals', move: 'Move', me: 'Me' },
-  headers: { mealLog: 'Meal log', recipe: 'Recipe', activity: 'Activity' },
+  tabs: { home: 'Home', meals: 'Meals', move: 'Move', family: 'Family', me: 'Me' },
+  headers: {
+    mealLog: 'Meal log',
+    recipe: 'Recipe',
+    activity: 'Activity',
+    progress: 'My progress',
+    reminders: 'Reminders',
+    editProfile: 'Edit profile',
+    forgotPassword: 'Reset password',
+  },
 
   intro: {
     createAccount: 'Create account',
@@ -37,6 +48,7 @@ export const en = {
     submit: 'Log in',
     noAccount: 'New here?',
     toRegister: 'Create an account',
+    forgot: 'Forgot your password?',
   },
 
   register: {
@@ -147,6 +159,8 @@ export const en = {
     logMeal: 'Log a meal or drink',
     findRecipe: 'Find a recipe',
     startMoving: 'Start moving',
+    viewProgress: 'See my progress',
+    streak: 'Streak: {{n}} days',
   },
 
   goals: {
@@ -174,6 +188,10 @@ export const en = {
     empty: 'No recipes match. Try removing a filter.',
     perPortion: '{{cost}} per portion · {{minutes}} min',
     lowCarbon: 'Low carbon',
+    lowCarbonOnly: 'Low-carbon recipes only',
+    favouritesOnly: 'Favourites only',
+    favourite: 'Add {{name}} to favourites',
+    unfavourite: 'Remove {{name}} from favourites',
   },
 
   recipe: {
@@ -184,6 +202,8 @@ export const en = {
     allergyNote:
       'Always check ingredient labels if you have an allergy. This is general advice, not medical advice.',
     add: "Add to today's log",
+    addFavourite: 'Save to favourites',
+    removeFavourite: 'Saved to favourites. Tap to remove',
   },
 
   mealLog: {
@@ -204,6 +224,8 @@ export const en = {
     logged: 'Logged today ({{n}})',
     empty: 'Nothing logged yet. Add a recipe from Meals or use quick add.',
     removeLabel: 'Remove {{name}}',
+    editLabel: 'Edit {{name}}',
+    editField: 'Name',
   },
 
   move: {
@@ -252,8 +274,121 @@ export const en = {
     deleteConfirm: 'Delete your account and all your data? This cannot be undone.',
     deleteYes: 'Yes, delete everything',
     logout: 'Log out',
+    editProfile: 'Edit my profile',
+    reminders: 'Reminders',
+    parentTitle: 'Parent or guardian link',
+    parentText:
+      'Accounts for under 16s need a parent or guardian. Parent accounts are coming soon, and we will ask you to link one then.',
     medicalNote:
       'LiveWellTogether gives general healthy-living ideas. It is not medical advice. Speak to your GP about any health concern.',
+  },
+
+  quick: { accessibility: 'Accessibility', open: 'Accessibility settings' },
+
+  forgot: {
+    title: 'Reset password',
+    subtitle: 'Enter your email and we will send you a link to reset it.',
+    email: 'Email',
+    emailError: 'Enter a valid email address',
+    submit: 'Send reset link',
+    sent: 'If an account exists for that email, a reset link is on its way. Please check your inbox.',
+    back: 'Back to log in',
+  },
+
+  days: { short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
+
+  progress: {
+    title: 'My progress',
+    subtitle: 'Small steps add up.',
+    streakTitle: 'Current streak',
+    streakDays: '{{n}} days',
+    bestStreak: 'Best streak: {{n}} days',
+    streakEmpty: 'Finish a daily goal to start your streak.',
+    weekTitle: 'This week',
+    chartLabel: 'Goals done each day this week',
+    points: 'Points this week: {{n}}',
+    planet: 'Low-carbon meals this week: {{n}}',
+    dietTitle: "Today's food and drink",
+    veg: 'Fruit and veg: {{n}} of {{goal}} portions',
+    water: 'Water: {{n}} of {{goal}} glasses',
+    badgesTitle: 'Badges',
+    earned: 'Earned',
+    locked: 'Not yet',
+  },
+
+  badges: {
+    first_goal: { name: 'First step', hint: 'Finish a daily goal.' },
+    streak3: { name: 'Three in a row', hint: 'Reach a 3-day streak.' },
+    streak7: { name: 'One week strong', hint: 'Reach a 7-day streak.' },
+    veg_hero: { name: 'Veg hero', hint: 'Log 5 portions of fruit and veg in one day.' },
+    hydrated: { name: 'Well hydrated', hint: 'Log 6 glasses of water in one day.' },
+    mover: { name: 'Active week', hint: 'Log 150 active minutes in 7 days.' },
+    planet: { name: 'Planet friendly', hint: 'Log 5 low-carbon meals in 7 days.' },
+  },
+
+  reminders: {
+    title: 'Reminders',
+    subtitle: 'Choose when you would like a nudge.',
+    kind: { meal: 'Meals', water: 'Water', move: 'Exercise' },
+    time: 'Time (HH:MM, 24 hour)',
+    timeError: 'Use HH:MM, for example 18:30',
+    save: 'Save reminders',
+    saved: 'Reminders saved.',
+    denied: 'Notifications are off for this app. Turn them on in your phone settings.',
+    unsupported: 'Reminders work in the phone app, not in the web version.',
+    error: 'We could not set the reminders. Please try again.',
+    notify: {
+      meal: { title: 'Time to eat well', body: 'Log your meal in LiveWellTogether.' },
+      water: { title: 'Have a glass of water', body: 'A small drink keeps you going.' },
+      move: { title: 'Time to move', body: 'A short, gentle exercise counts.' },
+    },
+  },
+
+  family: {
+    title: 'Family',
+    subtitle: 'Healthy, together.',
+    startTitle: 'Start with family or friends',
+    create: 'Create a group',
+    join: 'Join with a code',
+    groupName: 'Group name',
+    groupNamePlaceholder: 'For example: Our family',
+    groupNameError: 'Enter a group name',
+    createSubmit: 'Create group',
+    codeLabel: 'Invite code',
+    codePlaceholder: '6 characters',
+    joinSubmit: 'Join group',
+    joinError: 'Enter the 6-character code',
+    demoNote: 'Demo only: there is no server yet, so joining adds example members.',
+    yourCode: 'Invite code: {{code}}',
+    shareCode: 'Share this code with the people you want in the group.',
+    challengeTitle: "This week's challenge",
+    challengeText: 'Reach {{target}} points together.',
+    challengeProgress: '{{done}} of {{target}} points',
+    challengeLabel: 'Group points this week',
+    leaderboard: 'Leaderboard',
+    you: 'You',
+    hidden: 'Hidden',
+    points: '{{n}} points',
+    privacyTitle: 'Privacy',
+    shareToggle: 'Share my points with this group',
+    shareHelp: 'The group only sees your points and the preset messages. Never your food or health information.',
+    sendTitle: 'Send encouragement',
+    sentTitle: 'Messages you sent',
+    noMessages: 'No messages yet.',
+    leave: 'Leave group',
+    messages: {
+      great_job: 'Great job!',
+      keep_going: 'Keep going!',
+      cheers: 'Cheers to you!',
+      lets_walk: "Let's go for a walk!",
+      proud: 'Proud of you!',
+    },
+  },
+
+  profileEdit: {
+    title: 'Edit my profile',
+    save: 'Save changes',
+    saved: 'Your profile has been updated.',
   },
 
   recipes: {

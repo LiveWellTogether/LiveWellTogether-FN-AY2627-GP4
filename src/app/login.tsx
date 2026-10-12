@@ -51,7 +51,7 @@ export default function LoginScreen() {
       title={t('login.title')}
       subtitle={t('login.subtitle')}
       hasTabBar={false}
-      showLanguage
+      showQuickSettings
       showLogo>
       <TextField
         label={t('login.email')}
@@ -82,6 +82,7 @@ export default function LoginScreen() {
       />
 
       <Button label={t('login.submit')} onPress={() => void handleSubmit()} />
+      <TextLink label={t('login.forgot')} onPress={() => router.push('/forgot-password')} />
 
       <View style={styles.switchPage}>
         <ThemedText center>{t('login.noAccount')}</ThemedText>

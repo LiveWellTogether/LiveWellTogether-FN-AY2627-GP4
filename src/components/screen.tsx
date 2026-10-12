@@ -3,22 +3,22 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppLogo } from '@/components/app-logo';
-import { LanguageMenu } from '@/components/language-menu';
+import { QuickSettings } from '@/components/quick-settings';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useUiScale } from '@/hooks/use-ui-scale';
 
-/** Space kept free at the top so the title never sits under the language button. */
-const LANGUAGE_BUTTON_SPACE = 56;
+/** Space kept free at the top so the title never sits under the quick settings buttons. */
+const QUICK_SETTINGS_SPACE = 56;
 
 type ScreenProps = {
   title: string;
   subtitle?: string;
   /** Set to false for screens that are not inside the bottom tab bar (login, onboarding). */
   hasTabBar?: boolean;
-  /** Show the globe language menu in the top-right corner. */
-  showLanguage?: boolean;
+  /** Show the accessibility (top-left) and language (top-right) buttons. For screens before login. */
+  showQuickSettings?: boolean;
   /** Show the app logo above the title (entry screens: login and sign up). */
   showLogo?: boolean;
   children?: ReactNode;
@@ -32,7 +32,7 @@ export function Screen({
   title,
   subtitle,
   hasTabBar = true,
-  showLanguage = false,
+  showQuickSettings = false,
   showLogo = false,
   children,
 }: ScreenProps) {
@@ -51,7 +51,7 @@ export function Screen({
           contentContainerStyle={[
             styles.content,
             {
-              paddingTop: baseTop + (showLanguage ? LANGUAGE_BUTTON_SPACE : 0),
+              paddingTop: baseTop + (showQuickSettings ? QUICK_SETTINGS_SPACE : 0),
               paddingBottom: (hasTabBar ? BottomTabInset : 0) + Spacing.four,
             },
           ]}
@@ -72,11 +72,7 @@ export function Screen({
           ) : null}
           {children}
         </ScrollView>
-        {showLanguage ? (
-          <View style={styles.languageSlot}>
-            <LanguageMenu />
-          </View>
-        ) : null}
+        {showQuickSettings ? <QuickSettings /> : null}
       </SafeAreaView>
     </ThemedView>
   );
@@ -98,11 +94,5 @@ const styles = StyleSheet.create({
   },
   logo: {
     alignItems: 'center',
-  },
-  languageSlot: {
-    position: 'absolute',
-    top: Spacing.two,
-    right: Spacing.three,
-    zIndex: 10,
   },
 });

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppLogo } from '@/components/app-logo';
 import { Button } from '@/components/button';
-import { LanguageMenu } from '@/components/language-menu';
+import { QuickSettings } from '@/components/quick-settings';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BRAND_NAME } from '@/constants/brand';
@@ -85,9 +85,7 @@ export default function IntroScreen() {
   return (
     <ThemedView style={styles.root}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.languageSlot}>
-          <LanguageMenu />
-        </View>
+        <QuickSettings />
 
         <View style={styles.content}>
           <FadeIn progress={progress[0]}>
@@ -128,12 +126,6 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-  },
-  languageSlot: {
-    position: 'absolute',
-    top: Spacing.two,
-    right: Spacing.three,
-    zIndex: 10,
   },
   content: {
     flex: 1,

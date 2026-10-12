@@ -7,6 +7,7 @@ import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { ChoiceChips } from '@/components/choice-chips';
 import { Screen } from '@/components/screen';
+import { SwitchRow } from '@/components/switch-row';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { DIET_NEEDS, PRICE_LIMITS } from '@/constants/profile-options';
@@ -18,8 +19,10 @@ import { useAppState } from '@/state/app-state';
 export default function MealsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { profile, settings } = useAppState();
+  const { profile, settings, favourites } = useAppState();
   const [query, setQuery] = useState('');
+  const [lowCarbonOnly, setLowCarbonOnly] = useState(false);
+  const [favouritesOnly, setFavouritesOnly] = useState(false);
   const [diets, setDiets] = useState<string[]>(profile.dietNeeds);
   const [priceLimit, setPriceLimit] = useState<string[]>([profile.budget === 'tight' ? '2' : 'any']);
 
@@ -30,7 +33,9 @@ export default function MealsScreen() {
     (recipe) =>
       t(`recipes.${recipe.id}.name`).toLowerCase().includes(text) &&
       diets.every((diet) => recipe.suitableFor.includes(diet)) &&
-      recipe.costPerPortion < maxCost,
+      recipe.costPerPortion < maxCost &&
+      (!lowCarbonOnly || recipe.carbon === 'low') &&
+      (!favouritesOnly || favourites.includes(recipe.id)),
   );
 
   return (
@@ -56,6 +61,17 @@ export default function MealsScreen() {
             {t('meals.dietTitle')}
           </ThemedText>
           <ChoiceChips multiple choices={DIET_NEEDS} selected={diets} onChange={setDiets} />
+
+          <SwitchRow
+            label={t('meals.lowCarbonOnly')}
+            value={lowCarbonOnly}
+            onValueChange={setLowCarbonOnly}
+          />
+          <SwitchRow
+            label={t('meals.favouritesOnly')}
+            value={favouritesOnly}
+            onValueChange={setFavouritesOnly}
+          />
         </>
       )}
 
@@ -80,7 +96,9 @@ export default function MealsScreen() {
             key={recipe.id}
             accessibilityLabel={`${name}, ${summary}`}
             onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}>
-            <ThemedText type="smallBold">{name}</ThemedText>
+            <ThemedText type="smallBold">
+              {favourites.includes(recipe.id) ? `♥ ${name}` : name}
+            </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {summary}
             </ThemedText>

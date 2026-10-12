@@ -109,6 +109,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
             'Profile: your age group, your sex (optional), whether you smoke, your goals, diet needs, food budget, exercise preference, and your height and weight (optional, adults only).',
             'Your activity: the meals, drinks and exercises you log, and which daily goals you complete.',
             'Settings: your language, text size, contrast, colour-blind and simple mode choices.',
+            'Reminders and family: the reminder times you choose and, if you use a family group, the group name, your points (only if you choose to share them) and the preset messages you send.',
             'Technical information: basic security logs, such as the time of a login attempt.',
             'We do not ask for your name, address, phone number, exact location or photos.',
           ],
@@ -181,6 +182,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
           heading: '11. Cookies and tracking',
           paragraphs: [
             'We do not use advertising trackers. The web version stores your settings (such as language and text size) in your browser so they are remembered next time.',
+            'Reminders are scheduled on your phone. We do not send reminders from a server.',
             '"Remember my email" stores only your email address on your device. "Keep me signed in" keeps you signed in on this device for 30 days. You can turn both off at any time by logging out.',
           ],
         },
@@ -286,6 +288,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
             '個人檔案:你的年齡組別、性別(選填)、是否吸煙、目標、飲食需要、飲食預算、運動偏好,以及身高和體重(選填,只限成年人)。',
             '你的活動:你記錄的飲食和運動,以及你完成了哪些每日目標。',
             '設定:你選擇的語言、字體大小、對比度、色弱友善和簡易模式。',
+            '提醒與家人:你選擇的提醒時間;如你使用家人群組,還包括群組名稱、你的積分(只限你選擇分享時)和你送出的預設訊息。',
             '技術資料:基本的安全記錄,例如登入嘗試的時間。',
             '我們不會要求你提供姓名、地址、電話號碼、確切位置或相片。',
           ],
@@ -350,6 +353,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
           heading: '11. Cookie 與追蹤',
           paragraphs: [
             '我們不使用廣告追蹤器。網頁版會把你的設定(例如語言和字體大小)儲存在瀏覽器中,以便下次記住。',
+            '提醒由你的手機排程,我們不會從伺服器發送提醒。',
             '「記住我的電郵」只會把電郵地址儲存在你的裝置上。「保持登入」會令你在此裝置上保持登入 30 日。你可隨時登出以關閉兩者。',
           ],
         },
