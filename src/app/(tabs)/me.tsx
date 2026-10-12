@@ -2,22 +2,23 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AccessibilitySwitches } from '@/components/accessibility-switches';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { LanguagePicker } from '@/components/language-picker';
 import { LegalModal } from '@/components/legal-modal';
 import { Screen } from '@/components/screen';
-import { SwitchRow } from '@/components/switch-row';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import type { LegalKind } from '@/content/legal';
 import { endSession } from '@/lib/session';
 import { useAppState } from '@/state/app-state';
+import { needsParent } from '@/types/profile';
 
 export default function MeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { profile, settings, updateSettings, exportData, resetAll } = useAppState();
+  const { profile, exportData, resetAll } = useAppState();
   const [exportText, setExportText] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [legalKind, setLegalKind] = useState<LegalKind | null>(null);
@@ -48,31 +49,23 @@ export default function MeScreen() {
         </ThemedText>
       </Card>
 
+      <Button label={t('home.viewProgress')} onPress={() => router.push('/progress')} />
+      <Button label={t('me.editProfile')} variant="secondary" onPress={() => router.push('/profile-edit')} />
+      <Button label={t('me.reminders')} variant="secondary" onPress={() => router.push('/reminders')} />
+
+      {needsParent(profile.ageGroup) ? (
+        <Card>
+          <ThemedText type="smallBold">{t('me.parentTitle')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('me.parentText')}
+          </ThemedText>
+        </Card>
+      ) : null}
+
       <ThemedText type="smallBold" center>
         {t('me.accessibility')}
       </ThemedText>
-      <SwitchRow
-        label={t('me.simpleMode')}
-        help={t('me.simpleHelp')}
-        value={settings.simpleMode}
-        onValueChange={(value) => updateSettings({ simpleMode: value })}
-      />
-      <SwitchRow
-        label={t('me.largeText')}
-        value={settings.largeText}
-        onValueChange={(value) => updateSettings({ largeText: value })}
-      />
-      <SwitchRow
-        label={t('me.highContrast')}
-        value={settings.highContrast}
-        onValueChange={(value) => updateSettings({ highContrast: value })}
-      />
-      <SwitchRow
-        label={t('me.colorBlind')}
-        help={t('me.colorBlindHelp')}
-        value={settings.colorBlind}
-        onValueChange={(value) => updateSettings({ colorBlind: value })}
-      />
+      <AccessibilitySwitches />
 
       <LanguagePicker />
 

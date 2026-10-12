@@ -17,8 +17,21 @@ const VEG_GOAL = 5; // NHS "5 A Day"
 
 export default function MealLogScreen() {
   const { t } = useTranslation();
-  const { mealLog, addMeal, removeMeal } = useAppState();
+  const { mealLog, addMeal, updateMealLabel, removeMeal } = useAppState();
   const [customName, setCustomName] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
+
+  function startEdit(entry: MealEntry) {
+    setEditingId(entry.id);
+    setEditText(entry.label ?? '');
+  }
+
+  function saveEdit() {
+    const label = editText.trim();
+    if (editingId && label) updateMealLabel(editingId, label);
+    setEditingId(null);
+  }
 
   const spend = mealLog.reduce((total, entry) => total + entry.cost, 0);
   const vegPortions = mealLog.reduce((total, entry) => total + entry.vegPortions, 0);
@@ -96,11 +109,33 @@ export default function MealLogScreen() {
       ) : null}
       {mealLog.map((entry) => (
         <Card key={entry.id}>
-          <ThemedText type="smallBold">{entryName(entry)}</ThemedText>
+          {editingId === entry.id ? (
+            <>
+              <TextField
+                label={t('mealLog.editField')}
+                value={editText}
+                onChangeText={setEditText}
+                returnKeyType="done"
+                onSubmitEditing={saveEdit}
+              />
+              <Button label={t('common.save')} onPress={saveEdit} disabled={editText.trim().length === 0} />
+              <Button label={t('common.cancel')} variant="secondary" onPress={() => setEditingId(null)} />
+            </>
+          ) : (
+            <ThemedText type="smallBold">{entryName(entry)}</ThemedText>
+          )}
           {entry.cost > 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
               {formatCost(entry.cost)}
             </ThemedText>
+          ) : null}
+          {entry.kind === 'custom' && editingId !== entry.id ? (
+            <Button
+              label={t('common.edit')}
+              variant="secondary"
+              accessibilityLabel={t('mealLog.editLabel', { name: entryName(entry) })}
+              onPress={() => startEdit(entry)}
+            />
           ) : null}
           <Button
             label={t('common.remove')}

@@ -14,7 +14,7 @@ export default function RecipeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addMeal } = useAppState();
+  const { addMeal, favourites, toggleFavourite } = useAppState();
   const recipe = RECIPES.find((item) => item.id === id);
 
   if (!recipe) {
@@ -68,6 +68,15 @@ export default function RecipeScreen() {
       </ThemedText>
 
       <Button label={t('recipe.add')} onPress={handleAdd} />
+      <Button
+        label={
+          favourites.includes(recipe.id)
+            ? `♥ ${t('recipe.removeFavourite')}`
+            : t('recipe.addFavourite')
+        }
+        variant="secondary"
+        onPress={() => toggleFavourite(recipe.id)}
+      />
     </Screen>
   );
 }

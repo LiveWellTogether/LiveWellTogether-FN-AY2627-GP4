@@ -32,6 +32,9 @@ export default function AppTabs() {
           <TabTrigger name="move" href="/move" asChild>
             <TabButton>{t('tabs.move')}</TabButton>
           </TabTrigger>
+          <TabTrigger name="family" href="/family" asChild>
+            <TabButton>{t('tabs.family')}</TabButton>
+          </TabTrigger>
           <TabTrigger name="me" href="/me" asChild>
             <TabButton>{t('tabs.me')}</TabButton>
           </TabTrigger>

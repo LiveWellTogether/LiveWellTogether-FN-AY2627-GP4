@@ -50,7 +50,7 @@ export default function RegisterScreen() {
       title={t('register.title')}
       subtitle={t('register.subtitle')}
       hasTabBar={false}
-      showLanguage
+      showQuickSettings
       showLogo>
       <TextField
         label={t('register.email')}

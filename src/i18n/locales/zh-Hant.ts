@@ -11,10 +11,21 @@ export const zhHant: typeof en = {
     remove: '移除',
     close: '關閉',
     optional: '選填',
+    save: '儲存',
+    edit: '編輯',
+    saved: '已儲存',
   },
   language: { title: '語言' },
-  tabs: { home: '首頁', meals: '餐單', move: '運動', me: '我的' },
-  headers: { mealLog: '飲食記錄', recipe: '食譜', activity: '運動' },
+  tabs: { home: '首頁', meals: '餐單', move: '運動', family: '家人', me: '我的' },
+  headers: {
+    mealLog: '飲食記錄',
+    recipe: '食譜',
+    activity: '運動',
+    progress: '我的進度',
+    reminders: '提醒',
+    editProfile: '編輯檔案',
+    forgotPassword: '重設密碼',
+  },
 
   intro: {
     createAccount: '註冊帳戶',
@@ -40,6 +51,7 @@ export const zhHant: typeof en = {
     submit: '登入',
     noAccount: '還沒有帳戶?',
     toRegister: '註冊帳戶',
+    forgot: '忘記密碼?',
   },
 
   register: {
@@ -149,6 +161,8 @@ export const zhHant: typeof en = {
     logMeal: '記錄飲食',
     findRecipe: '尋找食譜',
     startMoving: '開始運動',
+    viewProgress: '查看我的進度',
+    streak: '連續打卡:{{n}} 日',
   },
 
   goals: {
@@ -176,6 +190,10 @@ export const zhHant: typeof en = {
     empty: '沒有符合的食譜,請嘗試取消部分篩選。',
     perPortion: '每份 {{cost}} · {{minutes}} 分鐘',
     lowCarbon: '低碳',
+    lowCarbonOnly: '只顯示低碳食譜',
+    favouritesOnly: '只顯示收藏',
+    favourite: '將「{{name}}」加入收藏',
+    unfavourite: '將「{{name}}」從收藏移除',
   },
 
   recipe: {
@@ -185,6 +203,8 @@ export const zhHant: typeof en = {
     method: '做法',
     allergyNote: '如你有食物敏感,請務必檢查材料標籤。以上只是一般建議,並非醫療建議。',
     add: '加入今日記錄',
+    addFavourite: '加入收藏',
+    removeFavourite: '已收藏,點擊取消',
   },
 
   mealLog: {
@@ -205,6 +225,8 @@ export const zhHant: typeof en = {
     logged: '今日已記錄({{n}})',
     empty: '還沒有記錄。可到「餐單」加入食譜,或使用快速加入。',
     removeLabel: '移除 {{name}}',
+    editLabel: '編輯 {{name}}',
+    editField: '名稱',
   },
 
   move: {
@@ -252,8 +274,120 @@ export const zhHant: typeof en = {
     deleteConfirm: '確定要刪除你的帳戶和所有資料嗎?此操作無法復原。',
     deleteYes: '確定,全部刪除',
     logout: '登出',
+    editProfile: '編輯我的檔案',
+    reminders: '提醒',
+    parentTitle: '家長或監護人連結',
+    parentText: '16 歲以下的帳戶需要家長或監護人。家長帳戶即將推出,屆時我們會請你連結一位家長或監護人。',
     medicalNote:
       'LiveWellTogether 提供一般的健康生活建議,並非醫療建議。如有任何健康問題,請諮詢你的家庭醫生。',
+  },
+
+  quick: { accessibility: '無障礙', open: '無障礙設定' },
+
+  forgot: {
+    title: '重設密碼',
+    subtitle: '請輸入你的電郵,我們會寄出重設連結。',
+    email: '電郵',
+    emailError: '請輸入有效的電郵地址',
+    submit: '寄出重設連結',
+    sent: '如果該電郵已註冊,重設連結正在寄出。請檢查你的收件箱。',
+    back: '返回登入',
+  },
+
+  days: { short: ['日', '一', '二', '三', '四', '五', '六'] },
+
+  progress: {
+    title: '我的進度',
+    subtitle: '小步積累,成就大進步。',
+    streakTitle: '目前連續打卡',
+    streakDays: '{{n}} 日',
+    bestStreak: '最長連續:{{n}} 日',
+    streakEmpty: '完成一個每日目標,就會開始連續打卡。',
+    weekTitle: '本週',
+    chartLabel: '本週每日完成的目標數',
+    points: '本週積分:{{n}}',
+    planet: '本週低碳餐點:{{n}}',
+    dietTitle: '今日飲食',
+    veg: '蔬果:{{n}} / {{goal}} 份',
+    water: '水:{{n}} / {{goal}} 杯',
+    badgesTitle: '徽章',
+    earned: '已獲得',
+    locked: '未獲得',
+  },
+
+  badges: {
+    first_goal: { name: '踏出第一步', hint: '完成一個每日目標。' },
+    streak3: { name: '連續三日', hint: '達成連續 3 日打卡。' },
+    streak7: { name: '堅持一星期', hint: '達成連續 7 日打卡。' },
+    veg_hero: { name: '蔬果達人', hint: '一日內記錄 5 份蔬果。' },
+    hydrated: { name: '飲水充足', hint: '一日內記錄 6 杯水。' },
+    mover: { name: '活躍一週', hint: '7 日內累計 150 分鐘運動。' },
+    planet: { name: '愛護地球', hint: '7 日內記錄 5 餐低碳餐點。' },
+  },
+
+  reminders: {
+    title: '提醒',
+    subtitle: '選擇你想在什麼時候收到提醒。',
+    kind: { meal: '餐點', water: '飲水', move: '運動' },
+    time: '時間(HH:MM,24 小時制)',
+    timeError: '請使用 HH:MM 格式,例如 18:30',
+    save: '儲存提醒',
+    saved: '提醒已儲存。',
+    denied: '此應用程式的通知已關閉,請到手機設定中開啟。',
+    unsupported: '提醒只適用於手機應用程式,網頁版不支援。',
+    error: '無法設定提醒,請再試一次。',
+    notify: {
+      meal: { title: '是時候好好吃一餐', body: '記得在 LiveWellTogether 記錄你的餐點。' },
+      water: { title: '喝一杯水吧', body: '喝點水,精神更好。' },
+      move: { title: '是時候動一動', body: '短時間的溫和運動也有幫助。' },
+    },
+  },
+
+  family: {
+    title: '家人',
+    subtitle: '一起健康。',
+    startTitle: '與家人或朋友一起開始',
+    create: '建立群組',
+    join: '用代碼加入',
+    groupName: '群組名稱',
+    groupNamePlaceholder: '例如:我們一家',
+    groupNameError: '請輸入群組名稱',
+    createSubmit: '建立群組',
+    codeLabel: '邀請代碼',
+    codePlaceholder: '6 個字元',
+    joinSubmit: '加入群組',
+    joinError: '請輸入 6 個字元的代碼',
+    demoNote: '僅作示範:目前沒有伺服器,加入群組會加入示範成員。',
+    yourCode: '邀請代碼:{{code}}',
+    shareCode: '將此代碼分享給想加入群組的人。',
+    challengeTitle: '本週挑戰',
+    challengeText: '一起達到 {{target}} 分。',
+    challengeProgress: '{{done}} / {{target}} 分',
+    challengeLabel: '本週群組積分',
+    leaderboard: '排行榜',
+    you: '你',
+    hidden: '已隱藏',
+    points: '{{n}} 分',
+    privacyTitle: '私隱',
+    shareToggle: '與此群組分享我的積分',
+    shareHelp: '群組只會看到你的積分和預設鼓勵訊息,絕不會看到你的飲食或健康資料。',
+    sendTitle: '送出鼓勵',
+    sentTitle: '你送出的訊息',
+    noMessages: '還沒有訊息。',
+    leave: '離開群組',
+    messages: {
+      great_job: '做得好!',
+      keep_going: '繼續加油!',
+      cheers: '為你喝采!',
+      lets_walk: '一起去散步吧!',
+      proud: '為你感到驕傲!',
+    },
+  },
+
+  profileEdit: {
+    title: '編輯我的檔案',
+    save: '儲存更改',
+    saved: '你的檔案已更新。',
   },
 
   recipes: {

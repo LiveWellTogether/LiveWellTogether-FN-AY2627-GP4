@@ -25,6 +25,10 @@ export default function RootLayout() {
           <Stack.Screen name="meal-log" options={{ headerShown: true, title: t('headers.mealLog') }} />
           <Stack.Screen name="recipe/[id]" options={{ headerShown: true, title: t('headers.recipe') }} />
           <Stack.Screen name="activity/[id]" options={{ headerShown: true, title: t('headers.activity') }} />
+          <Stack.Screen name="progress" options={{ headerShown: true, title: t('headers.progress') }} />
+          <Stack.Screen name="reminders" options={{ headerShown: true, title: t('headers.reminders') }} />
+          <Stack.Screen name="profile-edit" options={{ headerShown: true, title: t('headers.editProfile') }} />
+          <Stack.Screen name="forgot-password" options={{ headerShown: true, title: t('headers.forgotPassword') }} />
         </Stack>
       </ThemeProvider>
     </AppStateProvider>
