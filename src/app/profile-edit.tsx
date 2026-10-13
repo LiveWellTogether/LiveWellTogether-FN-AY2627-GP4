@@ -23,7 +23,7 @@ import {
   WEIGHT_RANGE_KG,
 } from '@/lib/validation';
 import { useAppState } from '@/state/app-state';
-import { isYouth } from '@/types/profile';
+import { isBelowMinimumAge, isYouth } from '@/types/profile';
 
 /** Edit the answers from the 3 setup steps (story US1D). Same questions, one page. */
 export default function ProfileEditScreen() {
@@ -46,7 +46,7 @@ export default function ProfileEditScreen() {
   const heightValue = parseOptionalNumber(height);
   const weightValue = parseOptionalNumber(weight);
   const bodyValid = !isAdult || (isInRange(heightValue, HEIGHT_RANGE_CM) && isInRange(weightValue, WEIGHT_RANGE_KG));
-  const canSave = goals.length > 0 && bodyValid;
+  const canSave = goals.length > 0 && bodyValid && !isBelowMinimumAge(ageGroup[0]);
 
   function handleSave() {
     if (!canSave) return;
@@ -76,6 +76,11 @@ export default function ProfileEditScreen() {
     <Screen title={t('profileEdit.title')} hasTabBar={false}>
       <ThemedText type="smallBold" center>{t('profile.age')}</ThemedText>
       <ChoiceChips choices={AGE_GROUPS} selected={ageGroup} onChange={change(setAgeGroup)} />
+      {isBelowMinimumAge(ageGroup[0]) ? (
+        <ThemedText type="smallBold" themeColor="danger" center>
+          {t('profile.underAgeNote')}
+        </ThemedText>
+      ) : null}
 
       <ThemedText type="smallBold" center>{t('profile.sex')}</ThemedText>
       <ChoiceChips choices={SEX_OPTIONS} selected={sex} onChange={change(setSex)} />

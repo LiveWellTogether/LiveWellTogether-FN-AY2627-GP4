@@ -11,7 +11,7 @@ import { Screen } from '@/components/screen';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import type { LegalKind } from '@/content/legal';
-import { endSession } from '@/lib/session';
+import { deleteAccount, signOutEverywhere } from '@/lib/auth';
 import { useAppState } from '@/state/app-state';
 import { needsParent } from '@/types/profile';
 
@@ -24,12 +24,12 @@ export default function MeScreen() {
   const [legalKind, setLegalKind] = useState<LegalKind | null>(null);
 
   async function handleLogout() {
-    await endSession();
+    await signOutEverywhere();
     router.replace('/login');
   }
 
-  function handleDelete() {
-    // TODO(api): call DELETE /api/me before clearing local data.
+  async function handleDelete() {
+    await deleteAccount().catch(() => undefined);
     resetAll();
     router.replace('/login');
   }
@@ -49,9 +49,6 @@ export default function MeScreen() {
         </ThemedText>
       </Card>
 
-      <Button label={t('home.viewProgress')} onPress={() => router.push('/progress')} />
-      <Button label={t('me.editProfile')} variant="secondary" onPress={() => router.push('/profile-edit')} />
-      <Button label={t('me.reminders')} variant="secondary" onPress={() => router.push('/reminders')} />
 
       {needsParent(profile.ageGroup) ? (
         <Card>
@@ -96,7 +93,7 @@ export default function MeScreen() {
           <ThemedText type="smallBold" themeColor="danger" center>
             {t('me.deleteConfirm')}
           </ThemedText>
-          <Button label={t('me.deleteYes')} variant="danger" onPress={handleDelete} />
+          <Button label={t('me.deleteYes')} variant="danger" onPress={() => void handleDelete()} />
           <Button
             label={t('common.cancel')}
             variant="secondary"

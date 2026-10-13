@@ -7,6 +7,7 @@ import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
+import { requestPasswordReset } from '@/lib/auth';
 import { isValidEmail } from '@/lib/validation';
 
 export default function ForgotPasswordScreen() {
@@ -18,11 +19,12 @@ export default function ForgotPasswordScreen() {
 
   const emailError = submitted && !isValidEmail(email) ? t('forgot.emailError') : undefined;
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setSubmitted(true);
     if (!isValidEmail(email)) return;
-    // TODO(api): call POST /api/auth/forgot-password. The message below is the same whether or
-    // not the email has an account, so nobody can use this form to find out who is registered.
+    // The message below is the same whether or not the email has an account, so nobody can use
+    // this form to find out who is registered. Errors are hidden for the same reason.
+    await requestPasswordReset(email).catch(() => undefined);
     setSent(true);
   }
 
@@ -46,7 +48,7 @@ export default function ForgotPasswordScreen() {
             keyboardType="email-address"
             textContentType="emailAddress"
           />
-          <Button label={t('forgot.submit')} onPress={handleSubmit} />
+          <Button label={t('forgot.submit')} onPress={() => void handleSubmit()} />
         </>
       )}
       <Button label={t('forgot.back')} variant="secondary" onPress={() => router.replace('/login')} />
