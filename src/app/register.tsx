@@ -14,6 +14,8 @@ import { ThemedText } from '@/components/themed-text';
 import type { LegalKind } from '@/content/legal';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { authErrorKey, googleSignInAvailable, signInWithGoogleWeb, signUpWithEmail } from '@/lib/auth';
+import { useAfterSignIn } from '@/lib/use-after-sign-in';
 import { isStrongPassword, isValidEmail } from '@/lib/validation';
 
 export default function RegisterScreen() {
@@ -27,6 +29,9 @@ export default function RegisterScreen() {
   const [healthConsent, setHealthConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [legalKind, setLegalKind] = useState<LegalKind | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const afterSignIn = useAfterSignIn();
 
   const emailError = submitted && !isValidEmail(email) ? t('register.emailError') : undefined;
   const passwordError =
@@ -36,13 +41,31 @@ export default function RegisterScreen() {
   // The button stays disabled until both consents are ticked.
   const consentsGiven = agreedToTerms && healthConsent;
 
-  function handleSubmit() {
+  async function run(action: () => Promise<Parameters<typeof afterSignIn>[0]>) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await afterSignIn(await action());
+    } catch (e) {
+      setError(t(authErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSubmit() {
     setSubmitted(true);
     const valid =
       isValidEmail(email) && isStrongPassword(password) && confirm === password && consentsGiven;
     if (!valid) return;
-    // TODO(api): call POST /api/auth/register and record both consents before navigating.
-    router.replace('/profile-setup');
+    await run(() => signUpWithEmail(email, password));
+  }
+
+  // Google sign-in also needs both consents, so the user agrees before any account is created.
+  async function handleGoogle() {
+    setSubmitted(true);
+    if (!consentsGiven) return;
+    await run(() => signInWithGoogleWeb());
   }
 
   return (
@@ -120,7 +143,15 @@ export default function RegisterScreen() {
         onValueChange={setHealthConsent}
       />
 
-      <Button label={t('register.submit')} onPress={handleSubmit} disabled={!consentsGiven} />
+      {error ? (
+        <ThemedText type="small" themeColor="danger" center accessibilityLiveRegion="polite">
+          {error}
+        </ThemedText>
+      ) : null}
+      <Button label={busy ? t('auth.wait') : t('register.submit')} onPress={() => void handleSubmit()} disabled={!consentsGiven || busy} />
+      {googleSignInAvailable ? (
+        <Button label={t('auth.google')} variant="secondary" onPress={() => void handleGoogle()} disabled={!consentsGiven || busy} />
+      ) : null}
 
       <View style={styles.switchPage}>
         <ThemedText center>{t('register.haveAccount')}</ThemedText>

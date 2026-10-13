@@ -10,7 +10,9 @@ import { TextField } from '@/components/text-field';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { getRememberedEmail, setRememberedEmail, startSession } from '@/lib/session';
+import { authErrorKey, googleSignInAvailable, signInWithEmail, signInWithGoogleWeb } from '@/lib/auth';
+import { getRememberedEmail, setRememberedEmail } from '@/lib/session';
+import { useAfterSignIn } from '@/lib/use-after-sign-in';
 import { isValidEmail } from '@/lib/validation';
 
 export default function LoginScreen() {
@@ -19,8 +21,10 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
-  const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const afterSignIn = useAfterSignIn();
 
   // Fill in the email the user asked us to remember last time.
   useEffect(() => {
@@ -41,9 +45,27 @@ export default function LoginScreen() {
     if (!isValidEmail(email) || password.length === 0) return;
     const cleanEmail = email.trim();
     await setRememberedEmail(remember ? cleanEmail : null);
-    await startSession(cleanEmail, keepSignedIn);
-    // TODO(api): call POST /api/auth/login and store the tokens before navigating.
-    router.replace('/home');
+    setBusy(true);
+    setError(undefined);
+    try {
+      await afterSignIn(await signInWithEmail(cleanEmail, password));
+    } catch (e) {
+      setError(t(authErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleGoogle() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await afterSignIn(await signInWithGoogleWeb());
+    } catch (e) {
+      setError(t(authErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -75,13 +97,16 @@ export default function LoginScreen() {
       />
 
       <SwitchRow label={t('login.remember')} value={remember} onValueChange={setRemember} />
-      <SwitchRow
-        label={t('login.keepSignedIn')}
-        value={keepSignedIn}
-        onValueChange={setKeepSignedIn}
-      />
 
-      <Button label={t('login.submit')} onPress={() => void handleSubmit()} />
+      {error ? (
+        <ThemedText type="small" themeColor="danger" center accessibilityLiveRegion="polite">
+          {error}
+        </ThemedText>
+      ) : null}
+      <Button label={busy ? t('auth.wait') : t('login.submit')} onPress={() => void handleSubmit()} disabled={busy} />
+      {googleSignInAvailable ? (
+        <Button label={t('auth.google')} variant="secondary" onPress={() => void handleGoogle()} disabled={busy} />
+      ) : null}
       <TextLink label={t('login.forgot')} onPress={() => router.push('/forgot-password')} />
 
       <View style={styles.switchPage}>

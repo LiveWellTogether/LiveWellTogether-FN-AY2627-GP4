@@ -1,0 +1,107 @@
+import {
+  confirmPasswordReset,
+  createUserWithEmailAndPassword,
+  deleteUser as deleteFirebaseUser,
+  GoogleAuthProvider,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+} from 'firebase/auth';
+
+import { api, ApiError } from '@/lib/api';
+import { firebaseAuth } from '@/lib/firebase';
+import { clearTokens, getDeviceId, loadTokens, platformName, saveTokens } from '@/lib/tokens';
+
+export type SessionOutcome =
+  | { status: 'signedIn' }
+  | { status: 'twoFactor'; challengeId: string; expiresInMinutes: number };
+
+type SessionResponse =
+  | { twoFactorRequired: false; accessToken: string; refreshToken: string; expiresIn: number }
+  | { twoFactorRequired: true; challengeId: string; expiresInMinutes: number };
+
+/** Sign-in step 2: show our API the Firebase token. It answers with tokens, or asks for the emailed code. */
+export async function startBackendSession(): Promise<SessionOutcome> {
+  const user = firebaseAuth.currentUser;
+  if (!user) throw new ApiError(401, 'Not signed in');
+  const result = await api<SessionResponse>('/auth/session', {
+    method: 'POST',
+    body: { idToken: await user.getIdToken(true), deviceId: await getDeviceId(), platform: platformName },
+  });
+  if (result.twoFactorRequired) {
+    return { status: 'twoFactor', challengeId: result.challengeId, expiresInMinutes: result.expiresInMinutes };
+  }
+  await saveTokens(result);
+  return { status: 'signedIn' };
+}
+
+/** Sign-in step 3 (new device only): the 6 digit code from the email. */
+export async function verifyTwoFactor(challengeId: string, code: string): Promise<void> {
+  const tokens = await api<{ accessToken: string; refreshToken: string; expiresIn: number }>('/auth/2fa/verify', {
+    method: 'POST',
+    body: { challengeId, code },
+  });
+  await saveTokens(tokens);
+}
+
+export async function signUpWithEmail(email: string, password: string): Promise<SessionOutcome> {
+  await createUserWithEmailAndPassword(firebaseAuth, email.trim(), password);
+  return startBackendSession();
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<SessionOutcome> {
+  await signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
+  return startBackendSession();
+}
+
+/** Google sign-in in a browser. On a phone it needs the development build (planned). */
+export async function signInWithGoogleWeb(): Promise<SessionOutcome> {
+  await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
+  return startBackendSession();
+}
+
+export const googleSignInAvailable = platformName === 'web';
+
+/** True when this device holds tokens that are still valid, so the user can go straight in. */
+export async function hasSignedInSession(): Promise<boolean> {
+  return (await loadTokens()) !== null;
+}
+
+export async function signOutEverywhere(): Promise<void> {
+  const stored = await loadTokens();
+  if (stored) await api('/auth/logout', { method: 'POST', body: { refreshToken: stored.refreshToken } }).catch(() => undefined);
+  await clearTokens();
+  await firebaseSignOut(firebaseAuth).catch(() => undefined);
+}
+
+/** Privacy centre: delete the account and its data on the server, then sign out here. */
+export async function deleteAccount(): Promise<void> {
+  await api('/me', { method: 'DELETE', auth: true });
+  await clearTokens();
+  await deleteFirebaseUser(firebaseAuth.currentUser!).catch(() => undefined);
+  await firebaseSignOut(firebaseAuth).catch(() => undefined);
+}
+
+/** The answer is the same for every email, so nobody can find out who is registered. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await api('/auth/forgot-password', { method: 'POST', body: { email: email.trim() } });
+}
+
+/** Used by the page that the reset email links to. */
+export async function finishPasswordReset(oobCode: string, newPassword: string): Promise<void> {
+  await confirmPasswordReset(firebaseAuth, oobCode, newPassword);
+}
+
+/** Readable text for the common sign-in errors, without telling an attacker which part was wrong. */
+export function authErrorKey(error: unknown): 'auth.errors.credentials' | 'auth.errors.emailInUse' | 'auth.errors.weakPassword' | 'auth.errors.network' | 'auth.errors.generic' {
+  const code = (error as { code?: string }).code ?? '';
+  if (code === 'auth/email-already-in-use') return 'auth.errors.emailInUse';
+  if (code === 'auth/weak-password') return 'auth.errors.weakPassword';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(code)) {
+    return 'auth.errors.credentials';
+  }
+  if (code === 'auth/network-request-failed' || (error instanceof TypeError && /fetch|network/i.test(error.message))) {
+    return 'auth.errors.network';
+  }
+  return 'auth.errors.generic';
+}

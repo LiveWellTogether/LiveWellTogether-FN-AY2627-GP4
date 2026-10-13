@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { ageFromBirthDate, ageGroupFromAge } from '@/lib/body';
 import { todayKey } from '@/lib/format';
 import { clearAllLocalAccountData } from '@/lib/session';
 import { readJson, writeJson } from '@/lib/storage';
@@ -32,6 +33,10 @@ export type { ActivityEntry, MealEntry } from '@/types/logs';
 type AppState = {
   profile: Profile;
   setProfile: (profile: Profile) => void;
+  /** Change some profile fields. Age group is kept in step with the birth date. */
+  updateProfile: (patch: Partial<Profile>) => void;
+  /** False until the saved data has been read from the device. */
+  hydrated: boolean;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   /** Goal ids completed today. */
@@ -229,6 +234,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const updateProfile = useCallback((patch: Partial<Profile>) => {
+    setProfile((current) => {
+      const next = { ...current, ...patch };
+      // Keep the age group (used by the later-release screens) in step with the birth date.
+      const age = ageFromBirthDate(next.birthDate);
+      if (age !== undefined) next.ageGroup = ageGroupFromAge(age);
+      return next;
+    });
+  }, []);
+
   const resetAll = useCallback(() => {
     setProfile(DEFAULT_PROFILE);
     setSettings(DEFAULT_SETTINGS);
@@ -250,6 +265,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       profile,
       setProfile,
+      updateProfile,
+      hydrated,
       settings,
       updateSettings,
       completedGoalIds: completedByDate[today] ?? [],
@@ -295,6 +312,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       favourites,
       reminders,
       family,
+      updateProfile,
+      hydrated,
       updateSettings,
       toggleGoal,
       addMeal,

@@ -11,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BRAND_NAME } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
-import { hasValidSession } from '@/lib/session';
+import { hasSignedInSession } from '@/lib/auth';
 
 const FADE_MS = 400;
 const STAGGER_MS = 280;
@@ -67,7 +67,7 @@ export default function IntroScreen() {
     });
 
     // Someone who chose "Keep me signed in" skips the buttons and goes to Home.
-    void hasValidSession().then((signedIn) => {
+    void hasSignedInSession().then((signedIn) => {
       if (signedIn && !cancelled) {
         timer = setTimeout(() => {
           if (!cancelled) router.replace('/home');

@@ -9,7 +9,7 @@ export type LegalKind = 'terms' | 'privacy';
 
 /**
  * DRAFT legal text for a university project. It has not been reviewed by a lawyer.
- * Replace the [placeholders] and have the team review it before real users are invited.
+ * Have the team review it, and add the contact email, before any public release.
  * The English version is the main version; the Chinese version is a translation.
  */
 export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
@@ -87,7 +87,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '11. Law and contact',
           paragraphs: [
-            'These terms are governed by the law of England and Wales. Questions: [team contact email].',
+            'These terms are governed by the law of England and Wales. Questions: the Group 4 project team (a contact email will be added before any public release).',
           ],
         },
       ],
@@ -99,7 +99,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
           heading: '1. Who we are',
           paragraphs: [
             'LiveWellTogether is a student project created by Group 4 as part of a university module. We are the controller of the personal information described here under UK data protection law (UK GDPR and the Data Protection Act 2018).',
-            'Contact: [team contact email].',
+            'Contact: the Group 4 project team (a contact email will be added before any public release).',
           ],
         },
         {
@@ -155,7 +155,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '7. How long we keep it',
           paragraphs: [
-            'We keep your information while your account is open. When you delete your account we delete your personal information straight away, except for secure backups, which are overwritten within [30 days].',
+            'We keep your information while your account is open. When you delete your account we delete your personal information straight away, except for secure backups, which are overwritten within 30 days (planned).',
           ],
         },
         {
@@ -175,7 +175,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '10. Where your information is processed',
           paragraphs: [
-            'Our hosting provider may process information in the UK, the European Economic Area or other countries. Where information leaves the UK we will use a lawful safeguard. [To be confirmed when the hosting provider is chosen.]',
+            'Our hosting provider may process information in the UK, the European Economic Area or other countries. Where information leaves the UK we will use a lawful safeguard. The hosting provider has not been chosen yet; we will confirm these details before any public release.',
           ],
         },
         {
@@ -194,7 +194,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         },
         {
           heading: '13. Contact us',
-          paragraphs: ['Questions or requests: [team contact email].'],
+          paragraphs: ['Questions or requests: the Group 4 project team (a contact email will be added before any public release).'],
         },
       ],
     },
@@ -267,7 +267,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         },
         {
           heading: '11. 適用法律與聯絡',
-          paragraphs: ['本條款受英格蘭及威爾斯法律管轄。查詢:[團隊聯絡電郵]。'],
+          paragraphs: ['本條款受英格蘭及威爾斯法律管轄。查詢:Group 4 專題團隊(公開推出前會補上聯絡電郵)。'],
         },
       ],
     },
@@ -278,7 +278,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
           heading: '1. 我們是誰',
           paragraphs: [
             'LiveWellTogether 是第 4 組為大學科目而製作的學生專題。根據英國資料保護法例(UK GDPR 及《2018 年資料保護法》),我們是本政策所述個人資料的控制者。',
-            '聯絡方式:[團隊聯絡電郵]。',
+            '聯絡方式:Group 4 專題團隊(公開推出前會補上聯絡電郵)。',
           ],
         },
         {
@@ -331,7 +331,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         },
         {
           heading: '7. 保存期限',
-          paragraphs: ['帳戶開啟期間,我們會保存你的資料。你刪除帳戶時,我們會立即刪除你的個人資料,安全備份除外,備份會在 [30 日] 內被覆蓋。'],
+          paragraphs: ['帳戶開啟期間,我們會保存你的資料。你刪除帳戶時,我們會立即刪除你的個人資料,安全備份除外,備份會在 30 日(計劃) 內被覆蓋。'],
         },
         {
           heading: '8. 你的權利',
@@ -347,7 +347,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         },
         {
           heading: '10. 資料處理地點',
-          paragraphs: ['我們的託管供應商可能在英國、歐洲經濟區或其他國家處理資料。如資料離開英國,我們會採用合法的保障措施。[待選定託管供應商後確認。]'],
+          paragraphs: ['我們的託管供應商可能在英國、歐洲經濟區或其他國家處理資料。如資料離開英國,我們會採用合法的保障措施。託管供應商尚未選定,公開推出前會確認有關細節。'],
         },
         {
           heading: '11. Cookie 與追蹤',
@@ -363,7 +363,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         },
         {
           heading: '13. 聯絡我們',
-          paragraphs: ['查詢或要求:[團隊聯絡電郵]。'],
+          paragraphs: ['查詢或要求:Group 4 專題團隊(公開推出前會補上聯絡電郵)。'],
         },
       ],
     },

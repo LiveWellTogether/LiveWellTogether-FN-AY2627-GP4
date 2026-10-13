@@ -18,20 +18,10 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="meals">
-        <NativeTabs.Trigger.Label>{t('tabs.meals')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="move">
-        <NativeTabs.Trigger.Label>{t('tabs.move')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="figure.walk" md="directions_walk" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="family">
-        <NativeTabs.Trigger.Label>{t('tabs.family')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
-      </NativeTabs.Trigger>
+      {/* Later-release screens are hidden in the first build. The files stay in place. */}
+      <NativeTabs.Trigger name="meals" hidden />
+      <NativeTabs.Trigger name="move" hidden />
+      <NativeTabs.Trigger name="family" hidden />
 
       <NativeTabs.Trigger name="me">
         <NativeTabs.Trigger.Label>{t('tabs.me')}</NativeTabs.Trigger.Label>

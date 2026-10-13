@@ -49,3 +49,9 @@ export const LANGUAGE_CHOICES: Choice[] = [
   { value: 'en', label: 'English' },
   { value: 'zh-Hant', label: '繁體中文' },
 ];
+
+// Profile set-up step 2 (personal preferences) and the daily step goal.
+export const ACTIVITY_PREFS = keys('activityPref', ['outdoor', 'gym', 'home', 'sports', 'walking']);
+export const FREQUENCIES = keys('frequency', ['low', 'medium', 'high']);
+export const MAIN_GOALS = keys('mainGoal', ['lose_weight', 'keep_fit', 'build_strength', 'stay_active']);
+export const STEP_GOALS = keys('stepGoal', ['5000', '8000', '10000', '12000']);
