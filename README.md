@@ -1,56 +1,181 @@
-# Welcome to your Expo app 👋
+# LiveWellTogether – Front end (FN)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo (React Native) app for LiveWellTogether, Group 4, KV6014. It runs on iPhone, Android and the web.
+The API and the database are in the back-end repository: `LiveWellTogether-BN-AY2627-GP4`. **Set that up first**, because the app needs it to sign in.
 
-## Get started
+What the first build contains:
 
-1. Install dependencies
+- Sign up and log in with Firebase (email and password, Google on the web), email code (2FA) on a new device
+- Forgot password and change password pages
+- Two-step profile: date of birth, sex, height, weight (BMI), four preferences
+- Dashboard: steps and kcal rings, Day / Week / Month, editable body profile
+- Settings: accessibility and language (English, Traditional Chinese)
 
-   ```bash
-   npm install
-   ```
+The web version shows sample step data. Real phone steps need a development build (not Expo Go) and are planned.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 1. Install these first (once)
 
-In the output, you'll find options to open the app in a
+| Tool | Why | Check |
+|---|---|---|
+| [Git](https://git-scm.com/downloads) | get and share code | `git --version` |
+| [Node.js 24](https://nodejs.org) (or nvm-windows, then `nvm install 24` and `nvm use 24`) | run the app tools | `node -v` shows v24 |
+| [Expo Go](https://expo.dev/go) on your phone (optional) | try the app on a phone | install from the App Store or Google Play |
+| [GitHub CLI](https://cli.github.com) (optional) | open pull requests | `gh --version` |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 2. Start the back end and the database first
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Follow the README of `LiveWellTogether-BN-AY2627-GP4`: Docker database, `.env`, tables, then `node dist/main.js`. Check that <http://localhost:3000> shows `Hello World!`. Keep that terminal open.
 
-## Get a fresh project
-
-When you're ready, run:
+## 3. Get the app code
 
 ```bash
-npm run reset-project
+git clone https://github.com/LiveWellTogether/LiveWellTogether-FN-AY2627-GP4.git
+cd LiveWellTogether-FN-AY2627-GP4
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+(With GitHub CLI: `gh repo clone LiveWellTogether/LiveWellTogether-FN-AY2627-GP4`.)
 
-### Other setup steps
+## 4. Settings file (`.env.local`)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Copy the example and fill in the values:
 
-## Learn more
+```bash
+cp .env.example .env.local        # PowerShell: Copy-Item .env.example .env.local
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+| Variable | Value |
+|---|---|
+| `EXPO_PUBLIC_FIREBASE_API_KEY`, `..._AUTH_DOMAIN`, `..._PROJECT_ID`, `..._STORAGE_BUCKET`, `..._MESSAGING_SENDER_ID`, `..._APP_ID` | Firebase console > Project settings > General > Your apps > Web app. Or ask the Project Manager. These identify the project and are not secret, but keep the file out of Git |
+| `EXPO_PUBLIC_API_URL` | `http://localhost:3000` on a computer. On a phone use the IP address of your PC, for example `http://192.168.50.99:3000` |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+`.env.local` is ignored by Git. If you change it, stop the app and start it again with `npx expo start --clear`.
 
-## Join the community
+## 5. Run the app
 
-Join our community of developers creating universal apps.
+### On the web (easiest)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo start --web
+```
+
+Open **<http://localhost:8081>**. Use `localhost`, not an IP address: Google sign-in only works on `localhost`.
+
+Try it: **Create account** > tick both consents > enter the code from the email > profile steps > Dashboard. Use a real email address you can open. If the back end runs with `MAIL_DRY_RUN=true`, the code is in the back-end terminal instead.
+
+### On your phone (Expo Go)
+
+1. Phone and PC on the same Wi-Fi. Turn off VPN apps. Allow ports 3000 and 8081 in the Windows firewall
+2. Set `EXPO_PUBLIC_API_URL` to your PC address (step 4)
+3. Start Expo with your PC address and scan the QR code with Expo Go:
+
+```powershell
+$env:REACT_NATIVE_PACKAGER_HOSTNAME='192.168.50.99'; npx expo start
+```
+
+Expo Go can do email sign-in, 2FA, profile and Dashboard. It **cannot** do Google sign-in on the phone or real step data. Those need a development build.
+
+## 6. Check your work
+
+```bash
+npx tsc --noEmit    # type check
+npx expo lint       # lint
+npm test            # unit tests
+```
+
+All three must pass before you open a pull request.
+
+## 7. Where things are
+
+| Folder | What |
+|---|---|
+| `src/app` | screens (file name = address). `(tabs)/home.tsx` is the Dashboard |
+| `src/components` | shared parts: buttons, rings, charts, profile block |
+| `src/lib` | logic: `body.ts` (BMI, kcal), `auth.ts`, `api.ts`, `health/` (step sources) |
+| `src/i18n/locales` | all text, in `en.ts` and `zh-Hant.ts`. Add every new text to **both** files |
+| `src/state` | saved app data |
+
+Screens for later releases (Meals, Move, Family, Progress, Reminders) are still in `src/app` but hidden from the tabs.
+
+## 8. How we work with Git
+
+`main` always works. **Nobody commits directly to `main`.** Every change goes through a branch and a pull request.
+
+### Start a task
+
+1. Pick an issue from the GitHub Project board and assign it to yourself
+2. Update `main` and make a new branch from it:
+
+```bash
+git switch main
+git pull
+git switch -c feat/7-dashboard-contrast-fix
+```
+
+### Branch names
+
+Format: `type/issue-number-short-description`
+
+- `type` is one of: `feat` (new feature), `fix` (bug fix), `docs` (documentation), `test` (tests), `refactor` (cleaner code, same behaviour), `chore` (tools, setup, CI)
+- Lowercase letters, numbers and hyphens only. No spaces, capitals or underscores
+- Short: 3 to 5 words after the number
+
+Good: `feat/4-healthkit-steps`, `fix/6-reset-password-warning`, `docs/9-update-reports`
+Bad: `Pui Man new stuff`, `feature_branch`, `fix`, `test123`
+
+Wrong name? Rename it before you push:
+
+```bash
+git branch -m old-name feat/4-healthkit-steps
+```
+
+If it is already pushed: `git push origin feat/new-name`, then `git push origin --delete old-name`.
+
+### Commit
+
+Small commits with a message in the form `type: what changed` (present tense):
+
+```bash
+git add src/app/login.tsx
+git commit -m "fix: show an error when the server cannot be reached"
+```
+
+Check `git status` before committing. Never add `.env.local`, `GoogleService-Info.plist` or any password (they are ignored; if one shows up, stop and ask).
+
+### Push and pull request
+
+```bash
+git push -u origin feat/4-healthkit-steps
+gh pr create --base main --title "feat: read steps from HealthKit" --body "Closes #4"
+```
+
+(Or use the green **Compare & pull request** button on GitHub.) In the pull request:
+
+- Write what you changed and how to test it. Add a screenshot for screen changes. `Closes #4` links the issue and closes it when merged
+- Ask at least one teammate to review. Fix their comments with new commits on the same branch
+- Merge with **Merge pull request** only after the checks pass and someone approved
+- Then delete the branch and update your own copy: `git switch main`, `git pull`, `git branch -d feat/4-healthkit-steps`
+
+### Keep your branch up to date
+
+```bash
+git fetch origin
+git rebase origin/main      # or: git merge origin/main
+```
+
+If Git reports a conflict, open the files, keep the right lines, remove the `<<<<<<<` markers, then `git add` the files and `git rebase --continue`.
+
+## 9. Problems and fixes
+
+| Problem | Fix |
+|---|---|
+| "Cannot reach the server" on sign-in | The back end is not running, or `EXPO_PUBLIC_API_URL` is wrong. Open `<API URL>` in a browser: it should show `Hello World!` |
+| Google sign-in fails | Use `http://localhost:8081`, not an IP address. Allow pop-ups for the page |
+| No email code | Check spam. The code is valid 10 minutes. Press **Send a new code**. Or run the back end with `MAIL_DRY_RUN=true` and read the code in its terminal |
+| Changed `.env.local` but nothing changed | `npx expo start --clear` |
+| Phone cannot connect | Same Wi-Fi, VPN off, firewall allows 8081 and 3000, API URL uses the PC address |
+| `Need to install the following packages: expo` | You are not in the project folder. `cd` to it first (Command Prompt: `cd /d D:\path`) |
+| New screen file not found by TypeScript | Start `npx expo start` once so it rebuilds the route types |
+| Everything is broken after pulling | `npm install`, then `npx expo start --clear` |
