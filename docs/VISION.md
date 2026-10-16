@@ -1,6 +1,6 @@
 # LiveWellTogether: Vision, Scope and Success Measures
 
-Version 1.0, 14 October 2026. Owner: Li Tsung Pak (Project Manager). Task: PM-01.
+Version 1.1, 16 October 2026 (adds the 15 and 16 October decisions: UAT environment, release flow, AI for 18 and over). Owner: Li Tsung Pak (Project Manager). Task: PM-01.
 
 Changes to this page go through a pull request with one review and an entry in the decision log.
 
@@ -25,9 +25,9 @@ LiveWellTogether is a free daily health companion for mobile and web. It collect
 3. Today dashboard: activity rings, LiveWell Score with an explanation, trends for day, week and month.
 4. Automatic data: HealthKit on iPhone first, Health Connect on Android second. On the web, data synced from the phone is shown read-only; if there is none, the user types steps and sleep in a short form.
 5. Quick check-in in under 60 seconds: water, three meals, mood, sleep, weight.
-6. AI insights with DeepSeek: separate consent, a limit of 5 analyses per user per month, a short result card (summary, three insights, three actions for tomorrow), safety wording, and an off switch.
+6. AI insights with DeepSeek, for users aged 18 and over only: separate consent, a limit of 5 analyses per user per month, a short result card (summary, three insights, three actions for tomorrow), safety wording, and an off switch.
 7. Privacy: export and delete my data, privacy centre, English and Traditional Chinese, accessibility settings.
-8. Running service: back end and database on our private server with HTTPS, web on Vercel, iOS build on TestFlight, Android APK.
+8. Running service: production back end and database on our private server in Hong Kong with HTTPS, web on Vercel, a UAT environment on Azure with synthetic data only, iOS build on TestFlight, Android APK.
 
 ## 4. Planned next (P2 and P3)
 
@@ -54,11 +54,12 @@ Recipes with cost and low-carbon label, daily three small goals, streaks and awa
 
 ## 7. Main risks and gates
 
-- Sending health summaries to DeepSeek (processed outside the UK): AI does not go live until the privacy assessment (SEC-02) is passed.
+- Sending health summaries to DeepSeek (processed in China): AI does not go live until the privacy assessment (SEC-02) is passed. Users under 18 cannot use AI.
+- The production server is in Hong Kong, outside the UK: the privacy policy says so and the transfer is assessed (SEC-03).
 - Apple Developer account bought through a reseller can be withdrawn: a backup plan is in SEC-19.
 - The plan is larger than the available time: tasks are listed in full and moved to Phase 2 by agreement, not removed.
 - HealthKit and Health Connect need a development build and a real phone to test.
 
 ## 8. How we work
 
-Plan and tasks: GitHub Project "LiveWellTogether Group 4" (Task IDs PM, DV, DS, SEC). Weekly rhythm: Monday plan, Wednesday check, Friday demo and review. No direct push to `main`; every change is a pull request with one review.
+Plan and tasks: GitHub Project "LiveWellTogether Group 4" (Task IDs PM, DV, DS, SEC). Weekly rhythm: Monday plan, Wednesday check, Friday demo and review. No direct push to `uat` or `main`; every change is a pull request with one review, first into `uat`, then from `uat` into `main` after UAT testing.
