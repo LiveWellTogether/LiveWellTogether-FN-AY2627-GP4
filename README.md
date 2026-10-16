@@ -79,6 +79,8 @@ Expo Go can do email sign-in, 2FA, profile and Dashboard. It **cannot** do Googl
 
 ## 6. Check your work
 
+Daily activity, unit/time settings, quick check-in and the LiveWell score are documented in [Daily wellness](docs/daily-wellness.md), including offline retry, provisional score rules and remaining real-device acceptance.
+
 ```bash
 npx tsc --noEmit    # type check
 npx expo lint       # lint
