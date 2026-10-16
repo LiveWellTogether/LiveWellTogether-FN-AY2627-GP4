@@ -74,7 +74,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '9. Ending your account',
           paragraphs: [
-            'You can delete your account at any time in Me > Delete my account. This removes your data as described in the Privacy Policy.',
+            'You can delete your account at any time in Settings > Delete my account. This removes your data as described in the Privacy Policy.',
             'We may suspend an account that breaks these terms.',
           ],
         },
@@ -161,7 +161,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '8. Your rights',
           paragraphs: [
-            'You can ask to see your information, correct it, delete it, restrict or object to how we use it, and receive a copy in a common format. You can export your data in Me > Export my data and delete it in Me > Delete my account.',
+            'You can ask to see your information, correct it, delete it, restrict or object to how we use it, and receive a copy in a common format. You can export your data in Settings > Export my data and delete it in Settings > Delete my account.',
             'You can withdraw your consent at any time.',
             'If you are unhappy with how we handle your information, please tell us first. You also have the right to complain to the Information Commissioner\'s Office (ICO) at ico.org.uk or on 0303 123 1113.',
           ],
@@ -257,7 +257,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '9. 終止帳戶',
           paragraphs: [
-            '你可以隨時在「我的」>「刪除我的帳戶」刪除帳戶,資料會按私隱政策所述被移除。',
+            '你可以隨時在「設定」>「刪除我的帳戶」刪除帳戶,資料會按私隱政策所述被移除。',
             '如帳戶違反本條款,我們可暫停該帳戶。',
           ],
         },
@@ -336,7 +336,7 @@ export const LEGAL: Record<LanguageCode, Record<LegalKind, LegalDocument>> = {
         {
           heading: '8. 你的權利',
           paragraphs: [
-            '你可以要求查閱、更正、刪除你的資料,限制或反對我們使用資料,以及取得通用格式的副本。你可在「我的」>「匯出我的資料」匯出資料,並在「我的」>「刪除我的帳戶」刪除資料。',
+            '你可以要求查閱、更正、刪除你的資料,限制或反對我們使用資料,以及取得通用格式的副本。你可在「設定」>「匯出我的資料」匯出資料,並在「設定」>「刪除我的帳戶」刪除資料。',
             '你可隨時撤回同意。',
             '如你對我們處理資料的方式不滿,請先告訴我們。你亦有權向英國資訊專員辦公室(ICO)投訴,網址 ico.org.uk,電話 0303 123 1113。',
           ],

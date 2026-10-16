@@ -1,11 +1,25 @@
-import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  type TextProps,
+  type TextStyle,
+} from "react-native";
 
-import { Fonts, ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useUiScale } from '@/hooks/use-ui-scale';
+import { Fonts, ThemeColor } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { useUiScale } from "@/hooks/use-ui-scale";
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?:
+    | "default"
+    | "title"
+    | "small"
+    | "smallBold"
+    | "subtitle"
+    | "link"
+    | "linkPrimary"
+    | "code";
   themeColor?: ThemeColor;
   /** Centre the text. Titles, notes and helper text are centred across the app. */
   center?: boolean;
@@ -13,7 +27,7 @@ export type ThemedTextProps = TextProps & {
 
 export function ThemedText({
   style,
-  type = 'default',
+  type = "default",
   themeColor,
   center = false,
   ...rest
@@ -22,14 +36,14 @@ export function ThemedText({
   const { textScale } = useUiScale();
 
   const typeStyle: TextStyle = StyleSheet.flatten([
-    type === 'default' && styles.default,
-    type === 'title' && styles.title,
-    type === 'small' && styles.small,
-    type === 'smallBold' && styles.smallBold,
-    type === 'subtitle' && styles.subtitle,
-    type === 'link' && styles.link,
-    type === 'linkPrimary' && styles.linkPrimary,
-    type === 'code' && styles.code,
+    type === "default" && styles.default,
+    type === "title" && styles.title,
+    type === "small" && styles.small,
+    type === "smallBold" && styles.smallBold,
+    type === "subtitle" && styles.subtitle,
+    type === "link" && styles.link,
+    type === "linkPrimary" && styles.linkPrimary,
+    type === "code" && styles.code,
   ]);
 
   const fontSize = typeStyle.fontSize;
@@ -44,7 +58,10 @@ export function ThemedText({
   return (
     <Text
       style={[
-        { color: theme[themeColor ?? 'text'] },
+        {
+          color:
+            theme[themeColor ?? (type === "linkPrimary" ? "accent" : "text")],
+        },
         typeStyle,
         scaledStyle,
         center && styles.center,
@@ -57,7 +74,7 @@ export function ThemedText({
 
 const styles = StyleSheet.create({
   center: {
-    textAlign: 'center',
+    textAlign: "center",
   },
   small: {
     fontSize: 14,
@@ -91,7 +108,6 @@ const styles = StyleSheet.create({
   linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
-    color: '#3c87f7',
   },
   code: {
     fontFamily: Fonts.mono,

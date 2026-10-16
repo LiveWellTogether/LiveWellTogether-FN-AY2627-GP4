@@ -1,3 +1,4 @@
+import { accountStateKey, readAccountCache } from "@/lib/account-cache";
 import {
   createContext,
   useCallback,
@@ -5,13 +6,16 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
-} from 'react';
+} from "react";
 
-import { ageFromBirthDate, ageGroupFromAge } from '@/lib/body';
-import { todayKey } from '@/lib/format';
-import { clearAllLocalAccountData } from '@/lib/session';
-import { readJson, writeJson } from '@/lib/storage';
+import { ageFromBirthDate, ageGroupFromAge } from "@/lib/body";
+import { todayKey } from "@/lib/format";
+import { clearAllLocalAccountData } from "@/lib/session";
+import { loadTokens, subscribeSession, tokenAccountId } from "@/lib/tokens";
+import { pullProfile } from "@/lib/profile-sync";
+import { readJson, writeJson } from "@/lib/storage";
 import {
   DEFAULT_FAMILY,
   DEFAULT_REMINDERS,
@@ -19,18 +23,19 @@ import {
   type FamilyState,
   type PresetMessageId,
   type Reminder,
-} from '@/types/features';
-import type { ActivityEntry, History, MealEntry } from '@/types/logs';
+} from "@/types/features";
+import type { ActivityEntry, History, MealEntry } from "@/types/logs";
 import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
   type Profile,
   type Settings,
-} from '@/types/profile';
+} from "@/types/profile";
 
-export type { ActivityEntry, MealEntry } from '@/types/logs';
+export type { ActivityEntry, MealEntry } from "@/types/logs";
 
 type AppState = {
+  accountId: string | null;
   profile: Profile;
   setProfile: (profile: Profile) => void;
   /** Change some profile fields. Age group is kept in step with the birth date. */
@@ -44,12 +49,12 @@ type AppState = {
   toggleGoal: (goalId: string) => void;
   /** Today's meal log. */
   mealLog: MealEntry[];
-  addMeal: (entry: Omit<MealEntry, 'id' | 'date'>) => void;
+  addMeal: (entry: Omit<MealEntry, "id" | "date">) => void;
   updateMealLabel: (id: string, label: string) => void;
   removeMeal: (id: string) => void;
   /** Today's activity log. */
   activityLog: ActivityEntry[];
-  addActivity: (entry: Omit<ActivityEntry, 'id' | 'date'>) => void;
+  addActivity: (entry: Omit<ActivityEntry, "id" | "date">) => void;
   /** Every day, for streaks, badges and the weekly chart. */
   history: History;
   favourites: string[];
@@ -67,8 +72,8 @@ type AppState = {
 };
 
 const AppStateContext = createContext<AppState | null>(null);
-const STORAGE_KEY = 'lw.appState';
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, easier to read out loud
+const STORAGE_KEY = "lw.appState";
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I, easier to read out loud
 export const FAMILY_CODE_LENGTH = 6;
 
 type SavedState = {
@@ -90,20 +95,20 @@ function makeFamilyCode(): string {
   return Array.from(
     { length: FAMILY_CODE_LENGTH },
     () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)],
-  ).join('');
+  ).join("");
 }
 
 /** DEMO ONLY: without a server nobody can really join. Joining a code adds these example members. */
 function demoFamily(code: string): FamilyGroup {
   return {
-    name: 'Demo family',
+    name: "Demo family",
     code,
     challengeTarget: 300,
     members: [
-      { id: 'me', name: 'You', points: 0, isMe: true },
-      { id: 'demo-1', name: 'Priya', points: 120 },
-      { id: 'demo-2', name: 'Alex', points: 90 },
-      { id: 'demo-3', name: 'Frank', points: 60 },
+      { id: "me", name: "You", points: 0, isMe: true },
+      { id: "demo-1", name: "Priya", points: 120 },
+      { id: "demo-2", name: "Alex", points: 90 },
+      { id: "demo-3", name: "Frank", points: 60 },
     ],
   };
 }
@@ -113,43 +118,80 @@ function demoFamily(code: string): FamilyGroup {
  * When the API exists, replace the internals with React Query calls; screens keep the same hook.
  */
 export function AppStateProvider({ children }: { children: ReactNode }) {
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const owner = useRef<string | null | undefined>(undefined);
+  const generation = useRef(0);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [reminders, setReminders] = useState<Reminder[]>(DEFAULT_REMINDERS);
   const [favourites, setFavourites] = useState<string[]>([]);
   const [family, setFamily] = useState<FamilyState>(DEFAULT_FAMILY);
   const [hydrated, setHydrated] = useState(false);
-  const [completedByDate, setCompletedByDate] = useState<Record<string, string[]>>({});
+  const [completedByDate, setCompletedByDate] = useState<
+    Record<string, string[]>
+  >({});
   const [allMeals, setAllMeals] = useState<MealEntry[]>([]);
   const [allActivities, setAllActivities] = useState<ActivityEntry[]>([]);
 
   const today = todayKey();
 
-  // Load saved data once.
+  // Personal data is never imported from the old unowned cache into an arbitrary account.
+  // Keep that legacy key untouched; existing profile data is recovered from the server.
   useEffect(() => {
     let active = true;
-    (async () => {
-      const saved = await readJson<SavedState>(STORAGE_KEY);
+    async function loadAccount() {
+      const tokens = await loadTokens();
       if (!active) return;
-      if (saved?.profile) setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
-      if (saved?.settings) setSettings({ ...DEFAULT_SETTINGS, ...saved.settings });
-      if (saved?.reminders) setReminders(saved.reminders);
-      if (saved?.favourites) setFavourites(saved.favourites);
-      if (saved?.family) setFamily({ ...DEFAULT_FAMILY, ...saved.family });
-      if (saved?.completedByDate) setCompletedByDate(saved.completedByDate);
-      if (saved?.meals) setAllMeals(saved.meals);
-      if (saved?.activities) setAllActivities(saved.activities);
+      const id = tokens ? tokenAccountId(tokens.accessToken) : null;
+      if (id === owner.current) return; // Token rotations do not reload or overwrite form edits.
+      const version = ++generation.current;
+      owner.current = id;
+      setHydrated(false);
+      setLoadedKey(null);
+      setAccountId(id);
+      setProfile(DEFAULT_PROFILE);
+      setReminders(DEFAULT_REMINDERS);
+      setFavourites([]);
+      setFamily(DEFAULT_FAMILY);
+      setCompletedByDate({});
+      setAllMeals([]);
+      setAllActivities([]);
+      const key = id ? accountStateKey(id) : null;
+      const saved = await readAccountCache(id, readJson<SavedState>);
+      const legacy = await readJson<SavedState>(STORAGE_KEY);
+      const ui = await readJson<Partial<Settings>>("lw.uiSettings");
+      const remote = id && !saved?.profile ? await pullProfile() : null;
+      if (!active || version !== generation.current || owner.current !== id)
+        return;
+      setProfile({ ...DEFAULT_PROFILE, ...saved?.profile, ...remote });
+      setSettings({
+        ...DEFAULT_SETTINGS,
+        ...(saved?.settings ?? ui ?? legacy?.settings),
+      });
+      setReminders(saved?.reminders ?? DEFAULT_REMINDERS);
+      setFavourites(saved?.favourites ?? []);
+      setFamily({ ...DEFAULT_FAMILY, ...saved?.family });
+      setCompletedByDate(saved?.completedByDate ?? {});
+      setAllMeals(saved?.meals ?? []);
+      setAllActivities(saved?.activities ?? []);
+      setLoadedKey(key);
       setHydrated(true);
-    })();
+    }
+    void loadAccount();
+    const unsubscribe = subscribeSession(() => {
+      void loadAccount();
+    });
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 
-  // Save whenever something changes (only after loading, so we never overwrite saved data).
   useEffect(() => {
-    if (!hydrated) return;
-    void writeJson(STORAGE_KEY, {
+    if (!hydrated || !loadedKey || !accountId || owner.current !== accountId)
+      return;
+    void writeJson(loadedKey, {
       profile,
       settings,
       reminders,
@@ -159,7 +201,23 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       meals: allMeals,
       activities: allActivities,
     } satisfies SavedState);
-  }, [hydrated, profile, settings, reminders, favourites, family, completedByDate, allMeals, allActivities]);
+  }, [
+    hydrated,
+    loadedKey,
+    accountId,
+    profile,
+    settings,
+    reminders,
+    favourites,
+    family,
+    completedByDate,
+    allMeals,
+    allActivities,
+  ]);
+
+  useEffect(() => {
+    if (hydrated) void writeJson("lw.uiSettings", settings);
+  }, [hydrated, settings]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((current) => ({ ...current, ...patch }));
@@ -169,30 +227,45 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const key = todayKey();
     setCompletedByDate((current) => {
       const done = current[key] ?? [];
-      const next = done.includes(goalId) ? done.filter((id) => id !== goalId) : [...done, goalId];
+      const next = done.includes(goalId)
+        ? done.filter((id) => id !== goalId)
+        : [...done, goalId];
       return { ...current, [key]: next };
     });
   }, []);
 
-  const addMeal = useCallback((entry: Omit<MealEntry, 'id' | 'date'>) => {
-    setAllMeals((current) => [...current, { ...entry, id: newId(), date: todayKey() }]);
+  const addMeal = useCallback((entry: Omit<MealEntry, "id" | "date">) => {
+    setAllMeals((current) => [
+      ...current,
+      { ...entry, id: newId(), date: todayKey() },
+    ]);
   }, []);
 
   const updateMealLabel = useCallback((id: string, label: string) => {
-    setAllMeals((current) => current.map((meal) => (meal.id === id ? { ...meal, label } : meal)));
+    setAllMeals((current) =>
+      current.map((meal) => (meal.id === id ? { ...meal, label } : meal)),
+    );
   }, []);
 
   const removeMeal = useCallback((id: string) => {
     setAllMeals((current) => current.filter((meal) => meal.id !== id));
   }, []);
 
-  const addActivity = useCallback((entry: Omit<ActivityEntry, 'id' | 'date'>) => {
-    setAllActivities((current) => [...current, { ...entry, id: newId(), date: todayKey() }]);
-  }, []);
+  const addActivity = useCallback(
+    (entry: Omit<ActivityEntry, "id" | "date">) => {
+      setAllActivities((current) => [
+        ...current,
+        { ...entry, id: newId(), date: todayKey() },
+      ]);
+    },
+    [],
+  );
 
   const toggleFavourite = useCallback((recipeId: string) => {
     setFavourites((current) =>
-      current.includes(recipeId) ? current.filter((id) => id !== recipeId) : [...current, recipeId],
+      current.includes(recipeId)
+        ? current.filter((id) => id !== recipeId)
+        : [...current, recipeId],
     );
   }, []);
 
@@ -203,7 +276,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         name: name.trim(),
         code: makeFamilyCode(),
         challengeTarget: 300,
-        members: [{ id: 'me', name: 'You', points: 0, isMe: true }],
+        members: [{ id: "me", name: "You", points: 0, isMe: true }],
       },
       messages: [],
     }));
@@ -211,11 +284,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const joinFamily = useCallback((code: string): boolean => {
     const clean = code.trim().toUpperCase();
-    if (clean.length !== FAMILY_CODE_LENGTH || ![...clean].every((char) => CODE_ALPHABET.includes(char))) {
+    if (
+      clean.length !== FAMILY_CODE_LENGTH ||
+      ![...clean].every((char) => CODE_ALPHABET.includes(char))
+    ) {
       return false;
     }
     // TODO(api): look the code up on the server. For now it joins a demo family.
-    setFamily((current) => ({ ...current, group: demoFamily(clean), messages: [] }));
+    setFamily((current) => ({
+      ...current,
+      group: demoFamily(clean),
+      messages: [],
+    }));
     return true;
   }, []);
 
@@ -230,7 +310,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const sendEncouragement = useCallback((presetId: PresetMessageId) => {
     setFamily((current) => ({
       ...current,
-      messages: [{ id: newId(), presetId, date: todayKey() }, ...current.messages].slice(0, 20),
+      messages: [
+        { id: newId(), presetId, date: todayKey() },
+        ...current.messages,
+      ].slice(0, 20),
     }));
   }, []);
 
@@ -263,6 +346,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppState>(
     () => ({
+      accountId,
       profile,
       setProfile,
       updateProfile,
@@ -302,6 +386,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       resetAll,
     }),
     [
+      accountId,
       profile,
       settings,
       completedByDate,
@@ -330,13 +415,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
+  return (
+    <AppStateContext.Provider value={value}>
+      {children}
+    </AppStateContext.Provider>
+  );
 }
 
 export function useAppState(): AppState {
   const context = useContext(AppStateContext);
   if (!context) {
-    throw new Error('useAppState must be used inside <AppStateProvider>');
+    throw new Error("useAppState must be used inside <AppStateProvider>");
   }
   return context;
 }

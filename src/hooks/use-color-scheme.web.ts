@@ -1,4 +1,6 @@
-/** Same as the native version: always light. See use-color-scheme.ts. */
-export function useColorScheme(): 'light' {
-  return 'light';
+import { useAppState } from "@/state/app-state";
+
+export function useColorScheme(): "light" | "dark" {
+  const { settings } = useAppState();
+  return settings.themeMode === "dark" ? "dark" : "light";
 }
