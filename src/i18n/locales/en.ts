@@ -1,6 +1,6 @@
 export const en = {
   calendarUi: {
-    title: "Calendar",
+    title: "Daily log",
     month: "Month",
     week: "Week",
     view: "Calendar view",
@@ -190,12 +190,19 @@ export const en = {
       weightKg: "Weight (optional)",
     },
     meal: { "0": "Skipped", "1": "Light", "2": "Normal", "3": "Heavy" },
-    rating: {
-      "1": "1 · Low",
-      "2": "2",
+    moodRating: {
+      "1": "1 · Very low",
+      "2": "2 · Low",
       "3": "3 · Okay",
-      "4": "4",
-      "5": "5 · High",
+      "4": "4 · Good",
+      "5": "5 · Very good",
+    },
+    energyRating: {
+      "1": "1 · Very tired",
+      "2": "2 · Tired",
+      "3": "3 · Okay",
+      "4": "4 · Energetic",
+      "5": "5 · Full of energy",
     },
     scoreTitle: "LiveWell score",
     preview: "Not yet synced",
@@ -274,7 +281,8 @@ export const en = {
   },
   language: { title: "Language" },
   tabs: {
-    home: "Home",
+    home: "Dashboard",
+    log: "Log",
     meals: "Meals",
     move: "Move",
     family: "Family",
@@ -490,9 +498,12 @@ export const en = {
   },
 
   dashboard: {
+    activityCard: "Activity",
+    stepsOfGoal: "of {{goal}}",
+    ofGoal: "of goal",
     calories: "Calories",
     metricInfoLabel: "About {{title}}",
-    metricInfo: {"steps": "Your steps recorded today. Values come from your manual entry or connected phone health data. Goal is the daily step target in your profile.", "calories": "Estimated active calories from walking, calculated using your steps, height, weight and sex in your profile. This is not food intake or total daily energy burned. The goal is estimated from your step target.", "distance": "Estimated walking distance based on your steps and profile height. It is not GPS distance. Units follow your km/miles preference.", "heartRate": "Heart rate is the number of heartbeats per minute (bpm). The current 72 bpm is a UI preview, not a measurement. Live heart-rate data is not connected yet.", "water": "The amount of water recorded for today, in millilitres (ml). Update it in Calendar Check-in.", "sleep": "Sleep duration recorded for today, in hours. Update it in Calendar Check-in. A dash means no sleep duration has been recorded."},
+    metricInfo: {"steps": "Your steps recorded today. Values come from your manual entry or connected phone health data. Goal is the daily step target in your profile.", "calories": "Estimated active calories from walking, calculated using your steps, height, weight and sex in your profile. This is not food intake or total daily energy burned. The goal is estimated from your step target.", "distance": "Estimated walking distance based on your steps and profile height. It is not GPS distance. Units follow your km/miles preference.", "heartRate": "Heart rate is the number of heartbeats per minute (bpm). The current 72 bpm is a UI preview, not a measurement. Live heart-rate data is not connected yet.", "water": "The amount of water recorded for today, in millilitres (ml). Update it in the Log tab.", "sleep": "Sleep duration recorded for today, in hours. Update it in the Log tab. A dash means no sleep duration has been recorded."},
 
     bmiInfoTitle: "What is BMI?",
     bmiInfoBody: "BMI (Body Mass Index) compares your weight with your height. It is calculated as weight in kilograms divided by height in metres squared: kg ÷ m².",
@@ -505,7 +516,7 @@ export const en = {
     heartRateUnavailable: "No heart rate data yet",
     waterIntake: "Water Intake",
     weeklyStreak: "Weekly Streak",
-    todayProgress: "Today Progress",
+    todayProgress: "Today's progress",
     profile: "Profile",
     previousWeek: "Previous week",
     nextWeek: "Next week",

@@ -1,8 +1,6 @@
 import { MetricInfoTitle } from "@/components/metric-info-title";
 import { BmiCard } from "@/components/bmi-card";
-import Svg, { Line } from "react-native-svg";
-import { StepsCard } from "@/components/steps-card";
-import { CaloriesCard } from "@/components/calories-card";
+import { ActivityCard } from "@/components/activity-card";
 import { Image } from "expo-image";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { aiEligibility } from "@/lib/ai-eligibility";
@@ -278,102 +276,61 @@ export default function DashboardScreen() {
               )}
             </ThemedText>
           ) : null}
+          <ActivityCard
+            steps={stats.steps}
+            stepGoal={stepGoal}
+            kcal={hasBody ? stats.kcal : null}
+            kcalGoal={stats.kcalGoal}
+            distance={
+              heightCm > 0
+                ? distanceFromKm(stats.km, wellness.preferences.distanceUnit)
+                : null
+            }
+            distanceUnit={t("wellness.unit." + wellness.preferences.distanceUnit)}
+            colors={colors}
+            distanceColor={settings.themeMode === "dark" ? "#FF7785" : "#D34655"}
+          />
           <View style={styles.metricsRow}>
-            <StepsCard value={stats.steps} goal={stepGoal} colors={colors} />
-            <CaloriesCard
-              value={hasBody ? stats.kcal : null}
-              goal={stats.kcalGoal}
-              colors={colors}
-            />
-          </View>
-          <View style={styles.metricsRow}>
-            <View style={{ flex: 1, minWidth: 140, gap: 10 }}>
-              {[
-                {
-                  key: "distance",
-                  title: t("dashboard.distance"),
-                  value:
-                    heightCm > 0
-                      ? distanceFromKm(
-                          stats.km,
-                          wellness.preferences.distanceUnit,
-                        ).toFixed(2)
-                      : "—",
-                  unit: t("wellness.unit." + wellness.preferences.distanceUnit),
-                  icon: "distance" as const,
-                  color: settings.themeMode === "dark" ? "#FF7785" : "#D34655",
-                },
-                {
-                  key: "water",
-                  title: t("dashboard.waterIntake"),
-                  value: wellness.day?.metrics.some(
+            {[
+              {
+                key: "water" as const,
+                title: t("dashboard.waterIntake"),
+                value: (() => {
+                  const water = wellness.day?.metrics.find(
                     (metric) => metric.type === "waterMl",
-                  )
-                    ? formatInt(
-                        wellness.day.metrics.find(
-                          (metric) => metric.type === "waterMl",
-                        )!.value,
-                      )
-                    : "—",
-                  unit: "ml",
-                  icon: "water" as const,
-                  color: settings.themeMode === "dark" ? "#55CBFF" : "#2585CC",
-                },
-              ].map((item) => (
-                <View
-                  key={item.key}
-                  style={[
-                    cardStyle,
-                    { borderRadius: 22, padding: 14, gap: 6, minHeight: 78 },
-                  ]}
-                >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 6,
-                    }}
-                  >
-                    <MetricInfoTitle
-                      title={item.title}
-                      metric={item.key === "distance" ? "distance" : "water"}
-                      colors={colors}
-                    />
-                    <WellnessIcon
-                      name={item.icon}
-                      color={item.color}
-                      size={20}
-                    />
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "baseline",
-                      gap: 5,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <DashText size={23} weight="800" color={colors.text}>
-                      {item.value}
-                    </DashText>
-                    <DashText size={10} color={colors.textSecondary}>
-                      {item.unit}
-                    </DashText>
-                  </View>
-                </View>
-              ))}
-            </View>
-            <View style={{ flex: 1, minWidth: 140, gap: 10 }}>
+                  );
+                  return water ? formatInt(water.value) : "—";
+                })(),
+                unit: "ml",
+                icon: "water" as const,
+                color: settings.themeMode === "dark" ? "#55CBFF" : "#2585CC",
+              },
+              {
+                key: "sleep" as const,
+                title: t("wellness.metric.sleepHours"),
+                value:
+                  wellness.day?.metrics
+                    .find((metric) => metric.type === "sleepHours")
+                    ?.value.toLocaleString(locale) ?? "—",
+                unit: t("calendarUi.hours"),
+                icon: "moon" as const,
+                color: settings.themeMode === "dark" ? "#FFE16A" : "#A87900",
+              },
+              {
+                key: "heartRate" as const,
+                title: t("dashboard.heartRate"),
+                value: "72",
+                unit: "bpm",
+                icon: "heart" as const,
+                color: colors.steps,
+              },
+            ].map((item) => (
               <View
+                key={item.key}
                 style={[
                   cardStyle,
-                  {
-                    borderRadius: 22,
-                    padding: 14,
-                    gap: 6,
-                    minHeight: 78,
-                  },
+                  styles.metricTile,
+                  { borderRadius: 22, padding: 12, gap: 6 },
                 ]}
               >
                 <View
@@ -381,99 +338,33 @@ export default function DashboardScreen() {
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 6,
+                    gap: 4,
                   }}
                 >
                   <MetricInfoTitle
-                    title={t("dashboard.heartRate")}
-                    metric="heartRate"
+                    title={item.title}
+                    metric={item.key}
                     colors={colors}
                   />
-                  <WellnessIcon name="heart" color={colors.steps} size={20} />
-                </View>
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "baseline",
-                      gap: 5,
-                    }}
-                  >
-                    <DashText size={23} weight="800" color={colors.text}>
-                      72
-                    </DashText>
-                    <DashText size={10} color={colors.textSecondary}>
-                      bpm
-                    </DashText>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Svg
-                      width="100%"
-                      height={30}
-                      viewBox="0 0 90 30"
-                      aria-hidden
-                    >
-                      <Line
-                        x1={0}
-                        y1={20}
-                        x2={90}
-                        y2={20}
-                        stroke={colors.track(colors.steps)}
-                        strokeWidth={2}
-                        strokeDasharray="4 4"
-                      />
-                    </Svg>
-                  </View>
-                </View>
-              </View>
-              <View
-                style={[
-                  cardStyle,
-                  { borderRadius: 22, padding: 14, gap: 6, minHeight: 78 },
-                ]}
-              >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 6,
-                  }}
-                >
-                  <MetricInfoTitle
-                    title={t("wellness.metric.sleepHours")}
-                    metric="sleep"
-                    colors={colors}
-                  />
-                  <WellnessIcon
-                    name="moon"
-                    color={
-                      settings.themeMode === "dark" ? "#FFE16A" : "#A87900"
-                    }
-                    size={20}
-                  />
+                  <WellnessIcon name={item.icon} color={item.color} size={18} />
                 </View>
                 <View
                   style={{
                     flexDirection: "row",
                     alignItems: "baseline",
-                    gap: 5,
+                    gap: 4,
                     flexWrap: "wrap",
                   }}
                 >
-                  <DashText size={23} weight="800" color={colors.text}>
-                    {wellness.day?.metrics
-                      .find((metric) => metric.type === "sleepHours")
-                      ?.value.toLocaleString(locale) ?? "—"}
+                  <DashText size={21} weight="800" color={colors.text}>
+                    {item.value}
                   </DashText>
                   <DashText size={10} color={colors.textSecondary}>
-                    {t("calendarUi.hours")}
+                    {item.unit}
                   </DashText>
                 </View>
               </View>
-            </View>
+            ))}
           </View>
           <View style={[styles.note, { backgroundColor: colors.soft }]}>
             {hasBody ? (

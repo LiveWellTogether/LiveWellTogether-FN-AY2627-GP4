@@ -3,7 +3,7 @@ import type { en } from "./en";
 /** Traditional Chinese (written Chinese). Typed against the English file so a missing key fails the build. */
 export const zhHant: typeof en = {
   calendarUi: {
-    title: "日曆",
+    title: "每日記錄",
     month: "月",
     week: "週",
     view: "日曆模式",
@@ -184,12 +184,19 @@ export const zhHant: typeof en = {
       weightKg: "體重（選填）",
     },
     meal: { "0": "跳過", "1": "輕量", "2": "正常", "3": "豐盛" },
-    rating: {
-      "1": "1 · 低",
-      "2": "2",
+    moodRating: {
+      "1": "1 · 很差",
+      "2": "2 · 差",
       "3": "3 · 一般",
-      "4": "4",
-      "5": "5 · 高",
+      "4": "4 · 好",
+      "5": "5 · 很好",
+    },
+    energyRating: {
+      "1": "1 · 很累",
+      "2": "2 · 累",
+      "3": "3 · 一般",
+      "4": "4 · 有精神",
+      "5": "5 · 充滿活力",
     },
     scoreTitle: "LiveWell 分數",
     preview: "尚未同步",
@@ -263,7 +270,8 @@ export const zhHant: typeof en = {
   },
   language: { title: "語言" },
   tabs: {
-    home: "首頁",
+    home: "總覽",
+    log: "記錄",
     meals: "餐單",
     move: "運動",
     family: "家人",
@@ -469,9 +477,12 @@ export const zhHant: typeof en = {
   },
 
   dashboard: {
+    activityCard: "活動",
+    stepsOfGoal: "目標 {{goal}}",
+    ofGoal: "目標",
     calories: "卡路里",
     metricInfoLabel: "關於{{title}}",
-    metricInfo: {"steps": "今日記錄的步數，來自手動輸入或已連接的手機健康資料。目標為你在個人資料設定的每日步數。", "calories": "按步數及個人資料中的身高、體重與性別估算的步行活動消耗，並非飲食攝取量或全日總消耗。目標按步數目標估算。", "distance": "按步數及個人資料身高估算的步行距離，並非 GPS 測距。單位跟隨公里／英里設定。", "heartRate": "心率是每分鐘心跳次數（bpm）。目前的 72 bpm 只是介面預覽，並非測量結果；尚未接駁即時心率資料。", "water": "今日已記錄的飲水量，單位為毫升（ml）。可在 Calendar 的每日記錄中更新。", "sleep": "今日已記錄的睡眠時數，單位為小時。可在 Calendar 的每日記錄中更新；「—」表示未有記錄。"},
+    metricInfo: {"steps": "今日記錄的步數，來自手動輸入或已連接的手機健康資料。目標為你在個人資料設定的每日步數。", "calories": "按步數及個人資料中的身高、體重與性別估算的步行活動消耗，並非飲食攝取量或全日總消耗。目標按步數目標估算。", "distance": "按步數及個人資料身高估算的步行距離，並非 GPS 測距。單位跟隨公里／英里設定。", "heartRate": "心率是每分鐘心跳次數（bpm）。目前的 72 bpm 只是介面預覽，並非測量結果；尚未接駁即時心率資料。", "water": "今日已記錄的飲水量，單位為毫升（ml）。可在「記錄」分頁中更新。", "sleep": "今日已記錄的睡眠時數，單位為小時。可在「記錄」分頁中更新；「—」表示未有記錄。"},
 
     bmiInfoTitle: "BMI 是甚麼？",
     bmiInfoBody: "BMI（身體質量指數）是以體重與身高計算的參考數值。公式為體重（公斤）除以身高（米）的平方：kg ÷ m²。",
