@@ -1,151 +1,87 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Animated, Platform, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppLogo } from '@/components/app-logo';
 import { Button } from '@/components/button';
+import { DashText } from '@/components/dash-text';
+import { IntroIllustration } from '@/components/intro-illustration';
 import { QuickSettings } from '@/components/quick-settings';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { TextLink } from '@/components/text-link';
 import { BRAND_NAME } from '@/constants/brand';
-import { Spacing } from '@/constants/theme';
-import { hasSignedInSession } from '@/lib/auth';
+import { useTheme } from '@/hooks/use-theme';
+import { loadTokens } from '@/lib/tokens';
 
-const FADE_MS = 400;
-const STAGGER_MS = 280;
-/** How long a signed-in user sees the intro before going straight to Home. */
-const SIGNED_IN_DELAY_MS = 2000;
-/** Brand name, 4 highlight lines, then the two buttons. */
-const STEP_COUNT = 6;
+const PAGES = ['activity', 'goals', 'comfort'] as const;
 
-type FadeInProps = { progress: Animated.Value; children: ReactNode };
-
-function FadeIn({ progress, children }: FadeInProps) {
-  return (
-    <Animated.View
-      style={{
-        opacity: progress,
-        transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
-      }}>
-      {children}
-    </Animated.View>
-  );
-}
-
+/** Signed-out visitors get an introduction; existing sessions continue straight to Home. */
 export default function IntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const highlights = t('intro.highlights', { returnObjects: true }) as unknown as string[];
-
-  const [progress] = useState(() => Array.from({ length: STEP_COUNT }, () => new Animated.Value(0)));
-  // The buttons can only be pressed once they have fully appeared.
-  const [ready, setReady] = useState(false);
+  const theme = useTheme();
+  const [page, setPage] = useState(0);
+  const [checked, setChecked] = useState(false);
+  const last = page === PAGES.length - 1;
 
   useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let animation: Animated.CompositeAnimation | undefined;
-
-    AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
-      if (cancelled) return;
-
-      animation = Animated.stagger(
-        reduceMotion ? 0 : STAGGER_MS,
-        progress.map((value) =>
-          Animated.timing(value, {
-            toValue: 1,
-            duration: reduceMotion ? 0 : FADE_MS,
-            useNativeDriver: Platform.OS !== 'web',
-          }),
-        ),
-      );
-      animation.start(() => {
-        if (!cancelled) setReady(true);
-      });
-    });
-
-    // Someone who chose "Keep me signed in" skips the buttons and goes to Home.
-    void hasSignedInSession().then((signedIn) => {
-      if (signedIn && !cancelled) {
-        timer = setTimeout(() => {
-          if (!cancelled) router.replace('/home');
-        }, SIGNED_IN_DELAY_MS);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      animation?.stop();
-      if (timer) clearTimeout(timer);
-    };
-  }, [progress, router]);
+    let active = true;
+    void loadTokens().then((tokens) => {
+      if (!active) return;
+      if (tokens) router.replace('/home');
+      else setChecked(true);
+    }).catch(() => { if (active) setChecked(true); });
+    return () => { active = false; };
+  }, [router]);
 
   return (
-    <ThemedView style={styles.root}>
+    <View style={[styles.root, { backgroundColor: theme.backgroundSelected }]}>
       <SafeAreaView style={styles.safeArea}>
-        <QuickSettings />
-
-        <View style={styles.content}>
-          <FadeIn progress={progress[0]}>
-            <View style={styles.logo}>
-              <AppLogo size={112} />
-            </View>
-            <ThemedText type="title" center accessibilityRole="header">
-              {BRAND_NAME}
-            </ThemedText>
-            <ThemedText themeColor="textSecondary" center>
-              {t('intro.tagline')}
-            </ThemedText>
-          </FadeIn>
-
-          {highlights.map((line, index) => (
-            <FadeIn key={line} progress={progress[index + 1]}>
-              <ThemedText center>{line}</ThemedText>
-            </FadeIn>
-          ))}
-
-          <View style={styles.actions} pointerEvents={ready ? 'auto' : 'none'}>
-            <FadeIn progress={progress[STEP_COUNT - 1]}>
-              <View style={styles.buttons}>
-                <Button label={t('intro.createAccount')} onPress={() => router.push('/register')} />
-                <Button label={t('intro.logIn')} variant="secondary" onPress={() => router.push('/login')} />
+        <ScrollView contentContainerStyle={styles.content}>
+          {checked ? (
+            <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+              <View style={styles.brand}>
+                <AppLogo size={32} />
+                <DashText size={13} weight="700" color={theme.accent}>{BRAND_NAME}</DashText>
               </View>
-            </FadeIn>
-          </View>
-        </View>
+              <IntroIllustration scene={PAGES[page]} />
+              <View style={styles.copy} accessibilityLiveRegion="polite">
+                <DashText size={12} weight="700" color={theme.accent} style={styles.center}>{t('onboarding.step', { current: page + 1, total: PAGES.length })}</DashText>
+                <DashText size={29} weight="800" color={theme.text} style={styles.center} accessibilityRole="header">{t(`onboarding.${PAGES[page]}.title`)}</DashText>
+                <DashText size={15} color={theme.textSecondary} style={styles.center}>{t(`onboarding.${PAGES[page]}.body`)}</DashText>
+              </View>
+              <View style={styles.dots} accessibilityRole="radiogroup" accessibilityLabel={t('onboarding.pages')}>
+                {PAGES.map((key, index) => (
+                  <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: page === index }} accessibilityLabel={t(`onboarding.${key}.title`)} onPress={() => setPage(index)} style={styles.dotTarget}>
+                    <View style={[styles.dot, { backgroundColor: page === index ? theme.accent : theme.border, width: page === index ? 24 : 8 }]} />
+                  </Pressable>
+                ))}
+              </View>
+              <View style={styles.actions}>
+                <Button label={t(last ? 'onboarding.start' : 'onboarding.next')} onPress={() => last ? router.push('/register') : setPage((current) => Math.min(current + 1, PAGES.length - 1))} />
+                {page > 0 ? <TextLink label={t('onboarding.back')} onPress={() => setPage((current) => Math.max(0, current - 1))} /> : null}
+                <TextLink label={t('onboarding.login')} onPress={() => router.push('/login')} />
+              </View>
+            </View>
+          ) : <DashText size={16} color={theme.textSecondary}>{t('auth.wait')}</DashText>}
+        </ScrollView>
+        <QuickSettings />
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
-  },
-  logo: {
-    alignItems: 'center',
-    marginBottom: Spacing.two,
-  },
-  actions: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    marginTop: Spacing.three,
-  },
-  buttons: {
-    width: 320,
-    maxWidth: '100%',
-    gap: Spacing.two,
-  },
+  root: { flex: 1, alignItems: 'center' },
+  safeArea: { flex: 1, width: '100%', maxWidth: 800 },
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingBottom: 24, paddingHorizontal: 16 },
+  card: { width: '100%', maxWidth: 440, padding: 24, borderRadius: 32, borderWidth: 1, gap: 14 },
+  brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  copy: { gap: 12 },
+  center: { textAlign: 'center' },
+  dots: { flexDirection: 'row', justifyContent: 'center' },
+  dotTarget: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  dot: { height: 8, borderRadius: 4 },
+  actions: { gap: 4 },
 });

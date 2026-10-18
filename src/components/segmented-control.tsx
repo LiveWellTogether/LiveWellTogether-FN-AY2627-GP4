@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({
           <Pressable
             key={option.value}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
             style={[styles.segment, { minHeight: minTap - 8 }, selected && { backgroundColor: colors.selected }]}>
             <DashText size={15} weight={selected ? '700' : '600'} color={selected ? colors.text : colors.textSecondary}>

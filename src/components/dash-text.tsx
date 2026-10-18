@@ -8,7 +8,7 @@ type DashTextProps = TextProps & {
   weight?: '400' | '600' | '700' | '800';
 };
 
-/** Text for the dark Dashboard. Follows the text size setting (Larger text and Simple mode). */
+/** Dashboard typography follows the text size setting (Larger text and Simple mode). */
 export function DashText({ size, color, weight = '400', style, ...rest }: DashTextProps) {
   const { textScale } = useUiScale();
   return (
