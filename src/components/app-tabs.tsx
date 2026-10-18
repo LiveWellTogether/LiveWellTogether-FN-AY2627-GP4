@@ -23,9 +23,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="calendar">
-        <NativeTabs.Trigger.Label>
-          {t("calendarUi.title")}
-        </NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("tabs.log")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="progress">

@@ -28,7 +28,7 @@ export default function AppTabs() {
             <TabButton icon="home">{t("tabs.home")}</TabButton>
           </TabTrigger>
           <TabTrigger name="calendar" href="/calendar" asChild>
-            <TabButton icon="calendar">{t("calendarUi.title")}</TabButton>
+            <TabButton icon="calendar">{t("tabs.log")}</TabButton>
           </TabTrigger>
           <TabTrigger name="progress" href="/progress" asChild>
             <TabButton icon="chart">{t("activityProgress.title")}</TabButton>

@@ -155,7 +155,7 @@ export function QuickCheckIn({
             choices={["1", "2", "3", "4", "5"].map((value) => ({
               value,
               label: value,
-              labelKey: "wellness.rating." + value,
+              labelKey: "wellness." + type + "Rating." + value,
             }))}
             onChange={(v) => set(type, v[0] ?? "")}
           />
