@@ -1,6 +1,9 @@
 import { MetricInfoTitle } from "@/components/metric-info-title";
 import { BmiCard } from "@/components/bmi-card";
 import { ActivityCard } from "@/components/activity-card";
+import { SmallGoalsCard } from "@/components/small-goals-card";
+import { smallGoals } from "@/lib/small-goals";
+import { useStreak } from "@/lib/use-streak";
 import { Image } from "expo-image";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { aiEligibility } from "@/lib/ai-eligibility";
@@ -68,6 +71,7 @@ export default function DashboardScreen() {
   const colors = dashboardColors(settings);
   const [range, setRange] = useState<FilterRange>("week");
   const { snapshot, refresh } = useHealthData(range);
+  const streak = useStreak();
 
   const heightCm = profile.heightCm ?? 0;
   const weightKg = profile.weightKg ?? 0;
@@ -98,6 +102,13 @@ export default function DashboardScreen() {
   }, [snapshot, hasBody, heightCm, weightKg, profile.sex, stepGoal, age]);
 
   const points = snapshot?.points ?? [];
+  const goals = wellness.day
+    ? smallGoals(
+        wellness.day,
+        stepGoal,
+        points.filter((p) => !p.current).slice(-7).map((p) => p.steps),
+      )
+    : [];
   const stepBars = points.map((p) => ({
     label: p.label,
     value: p.steps,
@@ -275,6 +286,9 @@ export default function DashboardScreen() {
                   : "wellness.offline",
               )}
             </ThemedText>
+          ) : null}
+          {wellness.day ? (
+            <SmallGoalsCard goals={goals} streak={streak} colors={colors} />
           ) : null}
           <ActivityCard
             steps={stats.steps}

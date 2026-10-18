@@ -22,7 +22,13 @@ export type WellnessIconName =
   | "exit"
   | "trash"
   | "camera"
-  | "calendar";
+  | "calendar"
+  | "check"
+  | "award"
+  | "compass"
+  | "book"
+  | "people"
+  | "play";
 
 /** Small shared line icons, rendered locally on web and native without a font download. */
 export function WellnessIcon({
@@ -63,6 +69,12 @@ export function WellnessIcon({
       "M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5M4 14a8 8 0 0 0 14 5l3-3m0 5v-5h-5",
     home: "m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9",
     person: "M4 21v-2a8 8 0 0 1 16 0v2",
+    check: "m5 12 5 5 9-10",
+    award: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-4 0-2 7 6-3 6 3-2-7",
+    compass: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-5-4-2.5 5.5L8 16l2.5-5.5L16 8Z",
+    book: "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4V4Zm16 0h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6V4Z",
+    people: "M2 20v-1a6 6 0 0 1 12 0v1M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8 0a3 3 0 1 0 0-6M17 14a5 5 0 0 1 5 5v1",
+    play: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM10 8.5v7l6-3.5-6-3.5Z",
   };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
