@@ -18,7 +18,7 @@ export const zhHant: typeof en = {
     minutes: "分鐘",
     hours: "小時",
     updated: "更新於",
-    local: "本機記錄／本機預覽",
+    local: "已儲存在此裝置",
     localDate: "儲存在此裝置 · 只有日期",
     completed: "已完成",
     veg: "{{count}} 份蔬菜",
@@ -90,7 +90,7 @@ export const zhHant: typeof en = {
     under18:
       "為保障未成年用戶，本 App 的 AI 健康分析功能（採用 DeepSeek）僅開放予年滿 18 歲的用戶。你仍可使用每日記錄、活動追蹤及其他功能。",
     adult:
-      "AI 健康分析功能準備中。目前僅供介面預覽，未會產生分析，亦不會將健康資料傳送至 AI 服務。",
+      "AI 健康分析將於稍後的版本推出。在此之前，你的健康資料不會傳送至任何 AI 服務。",
     unknown: "使用 AI 健康分析前，請先到個人檔案填妥年齡資料。",
   },
   accountUi: {
@@ -192,7 +192,7 @@ export const zhHant: typeof en = {
       "5": "5 · 高",
     },
     scoreTitle: "LiveWell 分數",
-    preview: "本機預覽",
+    preview: "尚未同步",
     noScore: "記錄今日資料後即可查看分數。",
     noPrevious: "昨日未有分數可作比較。",
     scoreChange: "較昨日 {{value}} 分",
@@ -200,7 +200,7 @@ export const zhHant: typeof en = {
       "LiveWell 分數為 100 分中的 {{value}} 分。已記錄部分中最低的是：{{reason}}。",
     breakdown: "分數細項",
     prototype:
-      "此為應用程式原型分數，並非醫療評估。目標及飲食比重屬暫定產品設定。",
+      "此分數僅供一般健康參考，並非醫療評估。",
     reweight:
       "以下為基本比重。未記錄部分不計算，其餘部分會重新分配至 100%。新增原本缺少的部分，亦會改變其他部分的實際比重。",
     missing: "未記錄 · 不計算",
@@ -215,9 +215,9 @@ export const zhHant: typeof en = {
     explain: {
       activity:
         "步數除以你的步數目標，最高為 100%。沒有步數時，改用活動分鐘除以 30。",
-      hydration: "已記錄飲水量除以應用程式暫定的 2,000 毫升目標，最高為 100%。",
+      hydration: "已記錄飲水量除以每日 2,000 毫升目標，最高為 100%。",
       nutrition:
-        "取已記錄餐次的平均：跳過 0%、輕量 75%、正常 100%、豐盛 50%。此為暫定應用程式分類。",
+        "取已記錄餐次的平均：跳過 0%、輕量 75%、正常 100%、豐盛 50%。",
       sleepMood:
         "取可用資料的平均：睡眠小時除以 8（最高 100%），以及（心情評分 − 1）除以 4。精神及體重不影響此分數。",
     },
@@ -300,7 +300,7 @@ export const zhHant: typeof en = {
     login: "已有帳戶？登入",
     activity: {
       title: "每一小步，都有意義。",
-      body: "每日活動、估算消耗與進度，一目了然。手機步數追蹤仍在開發中，目前可透過示範步數探索功能。",
+      body: "每日活動、估算消耗與進度，一目了然。",
     },
     goals: {
       title: "找到自己的健康節奏。",
@@ -386,7 +386,7 @@ export const zhHant: typeof en = {
     age: "你的年齡組別",
     underAgeNote:
       "抱歉,LiveWellTogether 只供 13 歲或以上人士使用,因此你不能繼續。",
-    youthNote: "16 歲以下的帳戶需要連結家長或監護人,此功能即將推出。",
+    youthNote: "16 歲以下的帳戶需要連結家長或監護人。家長及監護人連結功能將於日後的版本推出。",
     olderTip:
       "提示:在「我的」開啟「簡易模式」,可使用更大的字體和按鈕,選項也更少。",
     sex: "性別(選填)",
@@ -530,7 +530,7 @@ export const zhHant: typeof en = {
     birthDate: "出生日期",
     save: "儲存",
     cancel: "取消",
-    sampleNote: "目前顯示示範步數。真實步數會在手機應用程式中顯示。",
+    sampleNote: "網頁版顯示示範步數。連接手機應用程式後，即可查看你的實際步數。",
     updated: "更新於 {{time}}",
     refresh: "重新整理",
     bmiCategory: {
@@ -746,7 +746,7 @@ export const zhHant: typeof en = {
     reminders: "提醒",
     parentTitle: "家長或監護人連結",
     parentText:
-      "16 歲以下的帳戶需要家長或監護人。家長帳戶即將推出,屆時我們會請你連結一位家長或監護人。",
+      "16 歲以下的帳戶需要家長或監護人。家長及監護人連結功能將於日後的版本推出，屆時我們會請你連結一位家長或監護人。",
     medicalNote:
       "LiveWellTogether 提供一般的健康生活建議,並非醫療建議。如有任何健康問題,請諮詢你的家庭醫生。",
   },
@@ -829,7 +829,7 @@ export const zhHant: typeof en = {
     codePlaceholder: "6 個字元",
     joinSubmit: "加入群組",
     joinError: "請輸入 6 個字元的代碼",
-    demoNote: "僅作示範:目前沒有伺服器,加入群組會加入示範成員。",
+    demoNote: "群組會儲存在此裝置。在網上群組推出前，加入群組會顯示示範成員。",
     yourCode: "邀請代碼:{{code}}",
     shareCode: "將此代碼分享給想加入群組的人。",
     challengeTitle: "本週挑戰",

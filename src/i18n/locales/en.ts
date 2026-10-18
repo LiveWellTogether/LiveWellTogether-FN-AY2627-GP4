@@ -15,7 +15,7 @@ export const en = {
     minutes: "min",
     hours: "h",
     updated: "Updated",
-    local: "On this device / local preview",
+    local: "Saved on this device",
     localDate: "Saved on this device · date only",
     completed: "Completed",
     veg: "{{count}} veg portions",
@@ -88,7 +88,7 @@ export const en = {
     under18:
       "To help protect younger users, this app’s AI health analysis feature, powered by DeepSeek, is available only to users aged 18 or over. You can still use daily logs, activity tracking and other features.",
     adult:
-      "AI health analysis is coming soon. This is a preview only; no analysis is generated and no health information is sent to an AI service.",
+      "AI health analysis will be available in an upcoming update. Until then, no health information is sent to any AI service.",
     unknown:
       "Please complete your age information in Profile before using AI health analysis.",
   },
@@ -198,7 +198,7 @@ export const en = {
       "5": "5 · High",
     },
     scoreTitle: "LiveWell score",
-    preview: "Local preview",
+    preview: "Not yet synced",
     noScore: "Record your day to see a score.",
     noPrevious: "No score for yesterday to compare.",
     scoreChange: "{{value}} points compared with yesterday",
@@ -206,7 +206,7 @@ export const en = {
       "LiveWell score {{value}} out of 100. Lowest recorded component: {{reason}}.",
     breakdown: "Score breakdown",
     prototype:
-      "Prototype app score, not a medical assessment. Targets and meal weights are provisional product settings.",
+      "This score is a general wellbeing guide, not a medical assessment.",
     reweight:
       "Base weights are shown below. Missing parts are excluded and recorded parts are reweighted to 100%. Adding a missing part can change other parts' effective weights.",
     missing: "Not recorded · excluded",
@@ -222,9 +222,9 @@ export const en = {
       activity:
         "Steps ÷ your step goal, capped at 100%. If steps are missing, active minutes ÷ 30 is used.",
       hydration:
-        "Water recorded ÷ the app's provisional 2,000 ml target, capped at 100%.",
+        "Water recorded ÷ a daily target of 2,000 ml, capped at 100%.",
       nutrition:
-        "Average of recorded meals: skipped 0%, light 75%, normal 100%, heavy 50%. These are provisional app categories.",
+        "Average of recorded meals: skipped 0%, light 75%, normal 100%, heavy 50%.",
       sleepMood:
         "Average of available sleep (hours ÷ 8, capped at 100%) and mood ((rating − 1) ÷ 4). Energy and weight do not affect this score.",
     },
@@ -311,7 +311,7 @@ export const en = {
     login: "Already have an account? Log in",
     activity: {
       title: "Every little step counts.",
-      body: "See your daily activity, estimated energy and progress in one clear dashboard. Explore with sample step data while phone tracking is in development.",
+      body: "See your daily activity, estimated energy and progress in one clear dashboard.",
     },
     goals: {
       title: "Make it your own.",
@@ -402,7 +402,7 @@ export const en = {
     underAgeNote:
       "Sorry, LiveWellTogether is for people aged 13 and over, so you cannot continue.",
     youthNote:
-      "Accounts for under 16s are linked to a parent or guardian. This is coming soon.",
+      "Accounts for under 16s need to be linked to a parent or guardian. Parent and guardian linking will be available in a future update.",
     olderTip:
       "Tip: turn on Simple mode in Me for bigger text and buttons and fewer options.",
     sex: "Sex (optional)",
@@ -552,7 +552,7 @@ export const en = {
     birthDate: "Date of birth",
     save: "Save",
     cancel: "Cancel",
-    sampleNote: "Showing sample step data. Real steps appear in the phone app.",
+    sampleNote: "The web version shows sample steps. Connect the phone app to see your own steps.",
     updated: "Updated {{time}}",
     refresh: "Refresh",
     bmiCategory: {
@@ -790,7 +790,7 @@ export const en = {
     reminders: "Reminders",
     parentTitle: "Parent or guardian link",
     parentText:
-      "Accounts for under 16s need a parent or guardian. Parent accounts are coming soon, and we will ask you to link one then.",
+      "Accounts for under 16s need a parent or guardian. Parent and guardian linking will be available in a future update, and we will ask you to link one then.",
     medicalNote:
       "LiveWellTogether gives general healthy-living ideas. It is not medical advice. Speak to your GP about any health concern.",
   },
@@ -887,7 +887,7 @@ export const en = {
     joinSubmit: "Join group",
     joinError: "Enter the 6-character code",
     demoNote:
-      "Demo only: there is no server yet, so joining adds example members.",
+      "Groups are saved on this device. Until online groups are available, joining a group shows example members.",
     yourCode: "Invite code: {{code}}",
     shareCode: "Share this code with the people you want in the group.",
     challengeTitle: "This week's challenge",
