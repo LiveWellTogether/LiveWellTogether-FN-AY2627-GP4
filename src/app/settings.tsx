@@ -181,6 +181,12 @@ function SettingsContents() {
           onPress={() => router.push("/devices")}
         />
         <SettingRow
+          icon="heart"
+          title={t("phoneHealth.title")}
+          subtitle={t("phoneHealth.settingsHint")}
+          onPress={() => router.push("/phone-health")}
+        />
+        <SettingRow
           icon="document"
           title={t("legal.terms")}
           subtitle={t("settingsUi.termsHint")}

@@ -4,6 +4,7 @@ import { ActivityCard } from "@/components/activity-card";
 import { SmallGoalsCard } from "@/components/small-goals-card";
 import { smallGoals } from "@/lib/small-goals";
 import { useStreak } from "@/lib/use-streak";
+import { usePhoneHeartRate } from "@/lib/phone-sync";
 import { Image } from "expo-image";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { aiEligibility } from "@/lib/ai-eligibility";
@@ -72,6 +73,7 @@ export default function DashboardScreen() {
   const [range, setRange] = useState<FilterRange>("week");
   const { snapshot, refresh } = useHealthData(range);
   const streak = useStreak();
+  const heart = usePhoneHeartRate();
 
   const heightCm = profile.heightCm ?? 0;
   const weightKg = profile.weightKg ?? 0;
@@ -333,7 +335,8 @@ export default function DashboardScreen() {
               {
                 key: "heartRate" as const,
                 title: t("dashboard.heartRate"),
-                value: "72",
+                // Real phone value once phone sync is on; the earlier preview value otherwise.
+                value: heart.enabled ? (heart.bpm?.toString() ?? "—") : "72",
                 unit: "bpm",
                 icon: "heart" as const,
                 color: colors.steps,
