@@ -451,6 +451,7 @@ export const en = {
   },
 
   twoFactor: {
+    demoFilled: "Demo account: the code has been filled in for you.",
     title: "Check your email",
     subtitle:
       "We sent a 6 digit code to your email. It expires in {{minutes}} minutes.",

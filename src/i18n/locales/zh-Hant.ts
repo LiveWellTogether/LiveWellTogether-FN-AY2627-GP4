@@ -433,6 +433,7 @@ export const zhHant: typeof en = {
   },
 
   twoFactor: {
+    demoFilled: "示範帳戶：已自動填入驗證碼。",
     title: "請查看電郵",
     subtitle: "我們已將 6 位數驗證碼寄到你的電郵,{{minutes}} 分鐘內有效。",
     code: "6 位數驗證碼",

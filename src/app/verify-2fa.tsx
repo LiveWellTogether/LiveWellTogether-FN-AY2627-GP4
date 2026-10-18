@@ -14,10 +14,12 @@ import { useAfterSignIn } from '@/lib/use-after-sign-in';
 export default function VerifyTwoFactorScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ challengeId?: string; minutes?: string }>();
+  const params = useLocalSearchParams<{ challengeId?: string; minutes?: string; demoCode?: string }>();
   const afterSignIn = useAfterSignIn();
   const [challengeId, setChallengeId] = useState(params.challengeId ?? '');
-  const [code, setCode] = useState('');
+  // Demo account in demo mode: the API sends the code, because the demo mailbox does not exist.
+  const [code, setCode] = useState(/^\d{6}$/.test(params.demoCode ?? '') ? params.demoCode! : '');
+  const [demo, setDemo] = useState(/^\d{6}$/.test(params.demoCode ?? ''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [resent, setResent] = useState(false);
@@ -44,7 +46,8 @@ export default function VerifyTwoFactorScreen() {
       const outcome = await startBackendSession();
       if (outcome.status === 'twoFactor') {
         setChallengeId(outcome.challengeId);
-        setCode('');
+        setCode(outcome.demoCode ?? '');
+        setDemo(!!outcome.demoCode);
         setResent(true);
       } else {
         await afterSignIn(outcome);
@@ -71,6 +74,11 @@ export default function VerifyTwoFactorScreen() {
         textContentType="oneTimeCode"
         error={error}
       />
+      {demo ? (
+        <ThemedText type="small" themeColor="accent" center accessibilityLiveRegion="polite">
+          {t('twoFactor.demoFilled')}
+        </ThemedText>
+      ) : null}
       {resent ? (
         <ThemedText type="small" themeColor="accent" center accessibilityLiveRegion="polite">
           {t('twoFactor.resent')}
