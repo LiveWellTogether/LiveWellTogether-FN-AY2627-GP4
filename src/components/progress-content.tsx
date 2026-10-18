@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Screen } from "@/components/screen";
 import { DashText } from "@/components/dash-text";
 import { ActivityChart } from "@/components/activity-chart";
 import { Rings } from "@/components/ring";
@@ -24,7 +23,8 @@ import {
 } from "@/lib/activity-progress";
 import { DEFAULT_STEP_GOAL } from "@/types/profile";
 
-export default function ProgressScreen() {
+/** Activity progress (steps and active minutes over time), shown in the Explore tab. */
+export function ProgressContent() {
   const { t } = useTranslation();
   const { profile, settings } = useAppState();
   const wellness = useWellness();
@@ -111,7 +111,7 @@ export default function ProgressScreen() {
     { backgroundColor: colors.card, borderColor: colors.border },
   ];
   return (
-    <Screen title={t("activityProgress.title")}>
+    <>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={t("activityProgress.rangeLabel")}
@@ -351,7 +351,7 @@ export default function ProgressScreen() {
       <DashText size={12} color={colors.textSecondary}>
         {t("activityProgress.workoutNote")}
       </DashText>
-    </Screen>
+    </>
   );
 }
 
