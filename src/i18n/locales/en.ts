@@ -497,6 +497,45 @@ export const en = {
     stepGoal: "Daily step goal",
   },
 
+  smallGoals: {
+    title: "Today's 3 small goals",
+    progress: "{{done}} of {{total}} done",
+    doneLabel: "Done",
+    logNow: "Log today",
+    streak_one: "{{count}}-day streak",
+    streak_other: "{{count}}-day streak",
+    streakLoading: "Check-in streak",
+    nextAward: "{{days}} more days to the {{award}}-day award.",
+    allAwards: "You have every streak award.",
+    keepStreak: "Check in today to keep it going.",
+    move: {
+      title: "Walk {{target}} steps",
+      detail: "{{left}} to go, about {{minutes}} minutes of walking.",
+      done: "Done. Every extra step still counts.",
+    },
+    water: {
+      title: "Drink {{target}} ml of water",
+      detail: "{{left}} ml to go, about {{glasses}} glasses.",
+      done: "Done. Well hydrated today.",
+    },
+    meals: {
+      title: "Eat 3 balanced meals",
+      detail: "{{left}} to go. Light or normal portions, no skipped meals.",
+      done: "Done. Balanced meals today.",
+    },
+    sleep: {
+      logTitle: "Log last night's sleep",
+      logDetail: "It takes a few seconds and completes your score.",
+      title: "Sleep 7 hours or more",
+      detail: "Last night: {{hours}} h. Aim for an earlier night tonight.",
+      done: "Done. Last night: {{hours}} h.",
+    },
+    mood: {
+      title: "Check in how you feel",
+      detail: "Record your mood and energy.",
+      done: "Done. Thanks for checking in.",
+    },
+  },
   dashboard: {
     activityCard: "Activity",
     stepsOfGoal: "of {{goal}}",

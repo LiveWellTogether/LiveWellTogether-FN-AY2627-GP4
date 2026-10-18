@@ -476,6 +476,45 @@ export const zhHant: typeof en = {
     stepGoal: "每日步數目標",
   },
 
+  smallGoals: {
+    title: "今日 3 個小目標",
+    progress: "已完成 {{done}} / {{total}}",
+    doneLabel: "已完成",
+    logNow: "記錄今日",
+    streak_one: "連續 {{count}} 日",
+    streak_other: "連續 {{count}} 日",
+    streakLoading: "連續打卡",
+    nextAward: "再 {{days}} 日可獲 {{award}} 日獎章。",
+    allAwards: "你已取得所有連續打卡獎章。",
+    keepStreak: "今日記錄一次，保持連續紀錄。",
+    move: {
+      title: "步行 {{target}} 步",
+      detail: "尚差 {{left}} 步，約步行 {{minutes}} 分鐘。",
+      done: "已完成。多行一步都有益。",
+    },
+    water: {
+      title: "飲 {{target}} 毫升水",
+      detail: "尚差 {{left}} 毫升，約 {{glasses}} 杯。",
+      done: "已完成。今日水分充足。",
+    },
+    meals: {
+      title: "吃 3 餐均衡飲食",
+      detail: "尚差 {{left}} 餐。份量輕量或正常，不要跳過。",
+      done: "已完成。今日飲食均衡。",
+    },
+    sleep: {
+      logTitle: "記錄昨晚睡眠",
+      logDetail: "只需數秒，令分數更完整。",
+      title: "睡足 7 小時或以上",
+      detail: "昨晚：{{hours}} 小時。今晚試試早點休息。",
+      done: "已完成。昨晚：{{hours}} 小時。",
+    },
+    mood: {
+      title: "記錄今日感受",
+      detail: "記錄心情和精力。",
+      done: "已完成。多謝你記錄。",
+    },
+  },
   dashboard: {
     activityCard: "活動",
     stepsOfGoal: "目標 {{goal}}",
