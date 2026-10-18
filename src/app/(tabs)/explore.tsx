@@ -4,13 +4,14 @@ import { Screen } from "@/components/screen";
 import { SegmentedControl } from "@/components/segmented-control";
 import { ProgressContent } from "@/components/progress-content";
 import { RecipesList } from "@/components/recipes-list";
+import { TogetherView } from "@/components/together-view";
 import { dashboardColors } from "@/constants/dashboard-theme";
 import { useAppState } from "@/state/app-state";
 
-const SECTIONS = ["progress", "recipes"] as const;
+const SECTIONS = ["progress", "recipes", "together"] as const;
 type Section = (typeof SECTIONS)[number];
 
-/** Explore tab: one place for progress over time and healthy recipes. */
+/** Explore tab: progress over time, healthy recipes and Together groups. */
 export default function ExploreScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -40,6 +41,7 @@ export default function ExploreScreen() {
       />
       {section === "progress" ? <ProgressContent /> : null}
       {section === "recipes" ? <RecipesList /> : null}
+      {section === "together" ? <TogetherView /> : null}
     </Screen>
   );
 }
