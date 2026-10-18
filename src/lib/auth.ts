@@ -24,7 +24,13 @@ import {
 
 export type SessionOutcome =
   | { status: "signedIn" }
-  | { status: "twoFactor"; challengeId: string; expiresInMinutes: number };
+  | {
+      status: "twoFactor";
+      challengeId: string;
+      expiresInMinutes: number;
+      /** Only for the demo account when the API runs in demo mode on a developer's computer. */
+      demoCode?: string;
+    };
 
 type SessionResponse =
   | {
@@ -33,7 +39,12 @@ type SessionResponse =
       refreshToken: string;
       expiresIn: number;
     }
-  | { twoFactorRequired: true; challengeId: string; expiresInMinutes: number };
+  | {
+      twoFactorRequired: true;
+      challengeId: string;
+      expiresInMinutes: number;
+      demoCode?: string;
+    };
 
 /** Sign-in step 2: show our API the Firebase token. It answers with tokens, or asks for the emailed code. */
 export async function startBackendSession(): Promise<SessionOutcome> {
@@ -53,6 +64,7 @@ export async function startBackendSession(): Promise<SessionOutcome> {
       status: "twoFactor",
       challengeId: result.challengeId,
       expiresInMinutes: result.expiresInMinutes,
+      ...(result.demoCode ? { demoCode: result.demoCode } : {}),
     };
   }
   await saveTokens(result);
