@@ -26,11 +26,9 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>{t("tabs.log")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="progress">
-        <NativeTabs.Trigger.Label>
-          {t("activityProgress.title")}
-        </NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="chart.xyaxis.line" md="show_chart" />
+      <NativeTabs.Trigger name="explore">
+        <NativeTabs.Trigger.Label>{t("tabs.explore")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="safari" md="explore" />
       </NativeTabs.Trigger>
       {/* Later-release screens are hidden in the first build. The files stay in place. */}
       <NativeTabs.Trigger name="meals" hidden />

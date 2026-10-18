@@ -30,8 +30,8 @@ export default function AppTabs() {
           <TabTrigger name="calendar" href="/calendar" asChild>
             <TabButton icon="calendar">{t("tabs.log")}</TabButton>
           </TabTrigger>
-          <TabTrigger name="progress" href="/progress" asChild>
-            <TabButton icon="chart">{t("activityProgress.title")}</TabButton>
+          <TabTrigger name="explore" href="/explore" asChild>
+            <TabButton icon="compass">{t("tabs.explore")}</TabButton>
           </TabTrigger>
           <TabTrigger name="me" href="/me" asChild>
             <TabButton icon="person" hidden>
