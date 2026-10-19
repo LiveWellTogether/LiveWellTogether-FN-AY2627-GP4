@@ -47,9 +47,21 @@ export function TogetherView() {
     }
   }, [accountId]);
 
+  // Reload when the account changes or today's check-in changes (it updates the streaks).
   useEffect(() => {
-    void load();
-  }, [load, changed]);
+    if (!accountId) return;
+    let active = true;
+    api<Group[]>("/groups", { auth: true, accountId })
+      .then((list) => {
+        if (!active) return;
+        setGroups(list);
+        setLoadError(false);
+      })
+      .catch(() => active && setLoadError(true));
+    return () => {
+      active = false;
+    };
+  }, [accountId, changed]);
 
   async function run(action: () => Promise<unknown>, success: string) {
     setBusy(true);

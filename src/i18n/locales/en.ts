@@ -40,7 +40,6 @@ export const en = {
     },
     goal: { food: "Food goal", move: "Activity goal", water: "Water goal" },
   },
-  chartMotion: { replay: "Replay animation", reduced: "Reduced motion is on" },
   avatar: {
     edit: "Edit profile photo",
     photo: "Profile photo",
@@ -155,7 +154,8 @@ export const en = {
     conflict:
       "Phone data changed. Review or discard pending entries before retrying.",
     pendingCount: "Pending changes: {{count}}",
-    quickTitle: "Check-in",
+    quickTitle: "Quick check-in",
+    waterAmount: "Water: {{ml}} ml",
     quickNote:
       "Only fill what you want to record. Nothing is selected by default.",
     unitsTitle: "Units & time",
@@ -284,9 +284,6 @@ export const en = {
     home: "Dashboard",
     log: "Log",
     explore: "Explore",
-    meals: "Meals",
-    move: "Move",
-    family: "Family",
     me: "Me",
   },
   headers: {
@@ -297,18 +294,6 @@ export const en = {
     reminders: "Reminders",
     editProfile: "Edit profile",
     forgotPassword: "Reset password",
-  },
-
-  intro: {
-    createAccount: "Create account",
-    logIn: "Log in",
-    tagline: "Small healthy habits that last.",
-    highlights: [
-      "Three small goals a day, nothing overwhelming",
-      "Meals that show the cost per portion",
-      "Gentle exercises for every age and ability",
-      "Healthy challenges with family and friends",
-    ],
   },
 
   onboarding: {
@@ -624,7 +609,7 @@ export const en = {
     ofGoal: "of goal",
     calories: "Calories",
     metricInfoLabel: "About {{title}}",
-    metricInfo: {"steps": "Your steps recorded today. Values come from your manual entry or connected phone health data. Goal is the daily step target in your profile.", "calories": "Estimated active calories from walking, calculated using your steps, height, weight and sex in your profile. This is not food intake or total daily energy burned. The goal is estimated from your step target.", "distance": "Estimated walking distance based on your steps and profile height. It is not GPS distance. Units follow your km/miles preference.", "heartRate": "Heart rate is the number of heartbeats per minute (bpm). The current 72 bpm is a UI preview, not a measurement. Live heart-rate data is not connected yet.", "water": "The amount of water recorded for today, in millilitres (ml). Update it in the Log tab.", "sleep": "Sleep duration recorded for today, in hours. Update it in the Log tab. A dash means no sleep duration has been recorded."},
+    metricInfo: {"steps": "Your steps recorded today. Values come from your manual entry or connected phone health data. Goal is the daily step target in your profile.", "calories": "Estimated active calories from walking, calculated using your steps, height, weight and sex in your profile. This is not food intake or total daily energy burned. The goal is estimated from your step target.", "distance": "Estimated walking distance based on your steps and profile height. It is not GPS distance. Units follow your km/miles preference.", "heartRate": "Heart rate is the number of heartbeats per minute (bpm). With phone health data on, this shows the latest reading from your phone. Without it, 72 bpm is only a preview, not a measurement.", "water": "The amount of water recorded for today, in millilitres (ml). Update it in the Log tab.", "sleep": "Sleep duration recorded for today, in hours. Update it in the Log tab. A dash means no sleep duration has been recorded."},
 
     bmiInfoTitle: "What is BMI?",
     bmiInfoBody: "BMI (Body Mass Index) compares your weight with your height. It is calculated as weight in kilograms divided by height in metres squared: kg ÷ m².",

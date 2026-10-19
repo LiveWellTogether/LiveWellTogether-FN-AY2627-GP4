@@ -103,7 +103,7 @@ export function QuickCheckIn({
         {day.date} · {t("wellness.quickNote")}
       </ThemedText>
       <ThemedText type="smallBold">
-        {t("wellness.metric.waterMl")}: {draft.waterMl || "0"} ml
+        {t("wellness.waterAmount", { ml: draft.waterMl || "0" })}
       </ThemedText>
       <View style={{ flexDirection: "row", gap: 12 }}>
         <View style={{ flex: 1 }}>
