@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { DashText } from "@/components/dash-text";
+import { SwitchRow } from "@/components/switch-row";
 import { TextField } from "@/components/text-field";
 import { WellnessIcon } from "@/components/wellness-icon";
 import { dashboardColors, type DashboardColors } from "@/constants/dashboard-theme";
@@ -14,14 +15,28 @@ import { useWellness } from "@/state/wellness-state";
 type Member = {
   isMe: boolean;
   displayName: string | null;
-  streak: number;
-  checkedInToday: boolean;
+  /** The member chose to show their streak (opt-in). Hidden streaks come back as null. */
+  shareStreak: boolean;
+  streak: number | null;
+  checkedInToday: boolean | null;
 };
-type Group = { id: string; name: string; code: string; isOwner: boolean; members: Member[] };
+type GroupCheer = { fromMe: boolean; displayName: string | null; message: string; createdAt: string };
+type Group = {
+  id: string;
+  name: string;
+  code: string;
+  isOwner: boolean;
+  members: Member[];
+  cheers?: GroupCheer[];
+};
+
+/** The only messages that can be sent (the API checks the same list). */
+const CHEERS = ["great_job", "keep_going", "cheers", "lets_walk", "proud"] as const;
 
 /**
  * Together: small groups of friends or family who cheer each other on with check-in streaks.
- * Only display names and streaks are shared, never health records.
+ * Only display names are shared by default; a streak only if its owner turns sharing on (DV-53).
+ * Messages come from a fixed list. Health records are never shared.
  */
 export function TogetherView() {
   const { t } = useTranslation();
@@ -80,7 +95,9 @@ export function TogetherView() {
             : status === 400
               ? "together.errors.limit"
               : status === 429
-                ? "together.errors.tooMany"
+                ? (reason as ApiError).body && ((reason as ApiError).body as { code?: string }).code === "cheerLimit"
+                  ? "together.errors.cheerLimit"
+                  : "together.errors.tooMany"
                 : "together.errors.network",
         ),
         error: true,
@@ -117,6 +134,29 @@ export function TogetherView() {
           accountId: accountId ?? undefined,
         }),
       t("together.left", { name: group.name }),
+    );
+
+  const setShare = (group: Group, shareStreak: boolean) =>
+    run(
+      () =>
+        api(`/groups/${group.id}/members/me`, {
+          method: "PUT",
+          auth: true,
+          accountId: accountId ?? undefined,
+          body: { shareStreak },
+        }),
+      t(shareStreak ? "together.sharingOn" : "together.sharingOff"),
+    );
+  const cheer = (group: Group, key: string) =>
+    run(
+      () =>
+        api(`/groups/${group.id}/cheers`, {
+          method: "POST",
+          auth: true,
+          accountId: accountId ?? undefined,
+          body: { message: key },
+        }),
+      t("together.cheerSent"),
     );
 
   return (
@@ -167,6 +207,8 @@ export function TogetherView() {
           colors={colors}
           busy={busy}
           onLeave={() => void leave(group)}
+          onShare={(value) => void setShare(group, value)}
+          onCheer={(key) => void cheer(group, key)}
         />
       ))}
 
@@ -231,13 +273,20 @@ function GroupCard({
   colors,
   busy,
   onLeave,
+  onShare,
+  onCheer,
 }: {
   group: Group;
   colors: DashboardColors;
   busy: boolean;
   onLeave: () => void;
+  onShare: (shareStreak: boolean) => void;
+  onCheer: (key: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const me = group.members.find((m) => m.isMe);
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString(i18n.language, { weekday: "short", hour: "2-digit", minute: "2-digit" });
   // Leaving needs a second tap instead of a browser dialog.
   const [confirm, setConfirm] = useState(false);
   const checkedIn = group.members.filter((m) => m.checkedInToday).length;
@@ -287,7 +336,7 @@ function GroupCard({
         <View
           key={index}
           accessible
-          accessibilityLabel={`${member.isMe ? t("together.you") : (member.displayName ?? t("together.member"))}, ${t("smallGoals.streak", { count: member.streak })}${member.checkedInToday ? ", " + t("together.today") : ""}`}
+          accessibilityLabel={`${member.isMe ? t("together.you") : (member.displayName ?? t("together.member"))}, ${member.streak === null ? t("together.hidden") : t("smallGoals.streak", { count: member.streak })}${member.checkedInToday ? ", " + t("together.today") : ""}`}
           style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
         >
           <DashText size={13} weight="800" color={colors.textSecondary} style={{ width: 20 }}>
@@ -298,12 +347,69 @@ function GroupCard({
             {member.isMe ? ` (${t("together.you")})` : ""}
           </DashText>
           {member.checkedInToday ? <WellnessIcon name="check" size={16} color={colors.steps} /> : null}
-          <WellnessIcon name="flame" size={16} color={colors.kcal} />
-          <DashText size={14} weight="800" color={colors.text}>
-            {member.streak}
-          </DashText>
+          {member.streak === null ? (
+            <DashText size={12} color={colors.textSecondary}>
+              {t("together.hidden")}
+            </DashText>
+          ) : (
+            <>
+              <WellnessIcon name="flame" size={16} color={colors.kcal} />
+              <DashText size={14} weight="800" color={colors.text}>
+                {member.streak}
+              </DashText>
+            </>
+          )}
         </View>
       ))}
+      {me ? (
+        <SwitchRow
+          label={t("together.shareMine")}
+          help={t("together.shareHelp")}
+          value={me.shareStreak}
+          onValueChange={(value) => !busy && onShare(value)}
+        />
+      ) : null}
+      <DashText size={14} weight="800" color={colors.text}>
+        {t("together.cheerTitle")}
+      </DashText>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {CHEERS.map((key) => (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => onCheer(key)}
+            style={({ pressed }) => ({
+              paddingHorizontal: 12,
+              minHeight: 40,
+              borderRadius: 20,
+              justifyContent: "center",
+              backgroundColor: colors.soft,
+              opacity: pressed || busy ? 0.6 : 1,
+            })}
+          >
+            <DashText size={13} weight="700" color={colors.text}>
+              {t("family.messages." + key)}
+            </DashText>
+          </Pressable>
+        ))}
+      </View>
+      {group.cheers?.length ? (
+        <View style={{ gap: 6 }}>
+          {group.cheers.map((item, index) => (
+            <DashText key={index} size={13} color={colors.textSecondary}>
+              <DashText size={13} weight="700" color={colors.text}>
+                {item.fromMe ? t("together.you") : (item.displayName ?? t("together.member"))}
+              </DashText>
+              {": " + t("family.messages." + item.message) + " · " + when(item.createdAt)}
+            </DashText>
+          ))}
+        </View>
+      ) : (
+        <DashText size={13} color={colors.textSecondary}>
+          {t("together.noCheers")}
+        </DashText>
+      )}
       <Pressable
         accessibilityRole="button"
         disabled={busy}
