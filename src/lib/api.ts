@@ -12,6 +12,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Parsed JSON error body, when the API sent one (for example `{ code }`). */
+    public body?: unknown,
   ) {
     super(message);
   }
@@ -103,15 +105,17 @@ export async function api<T = unknown>(
   }
   if (!response.ok) {
     let message = response.statusText;
+    let body: unknown;
     try {
       const data = (await response.json()) as { message?: string | string[] };
+      body = data;
       message = Array.isArray(data.message)
         ? data.message.join(", ")
         : (data.message ?? message);
     } catch {
       // no JSON body
     }
-    throw new ApiError(response.status, message);
+    throw new ApiError(response.status, message, body);
   }
   return response.status === 204
     ? (undefined as T)

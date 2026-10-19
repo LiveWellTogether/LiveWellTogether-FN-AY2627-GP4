@@ -6,8 +6,6 @@ import { smallGoals } from "@/lib/small-goals";
 import { useStreak } from "@/lib/use-streak";
 import { usePhoneHeartRate } from "@/lib/phone-sync";
 import { Image } from "expo-image";
-import { BottomSheet } from "@/components/bottom-sheet";
-import { aiEligibility } from "@/lib/ai-eligibility";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -41,7 +39,6 @@ import { useAppState } from "@/state/app-state";
 import { DEFAULT_STEP_GOAL } from "@/types/profile";
 import { BRAND_NAME } from "@/constants/brand";
 import { useRouter } from "expo-router";
-import { Button } from "@/components/button";
 import { ThemedText } from "@/components/themed-text";
 import { LiveWellScore } from "@/components/livewell-score";
 import { PendingWellness } from "@/components/pending-wellness";
@@ -62,7 +59,6 @@ function formatInt(value: number): string {
 export default function DashboardScreen() {
   const router = useRouter();
   const wellness = useWellness();
-  const [aiOpen, setAiOpen] = useState(false);
 
   const { t, i18n } = useTranslation();
   const { profile, settings } = useAppState();
@@ -256,28 +252,8 @@ export default function DashboardScreen() {
             <LiveWellScore
               day={wellness.day}
               pending={wellness.pending > 0}
-              onAiPress={() => setAiOpen(true)}
-              aiOpen={aiOpen}
+              onAiPress={() => router.push("/ai-report")}
             />
-          ) : null}
-          {aiOpen ? (
-            <BottomSheet
-              title={t("aiPreview.title")}
-              onClose={() => setAiOpen(false)}
-            >
-              <ThemedText>
-                {t("aiPreview." + aiEligibility(profile))}
-              </ThemedText>
-              {aiEligibility(profile) === "unknown" ? (
-                <Button
-                  label={t("headers.editProfile")}
-                  onPress={() => {
-                    setAiOpen(false);
-                    router.push("/profile-edit");
-                  }}
-                />
-              ) : null}
-            </BottomSheet>
           ) : null}
           <PendingWellness />
           {wellness.error && wellness.error !== "auth" ? (
