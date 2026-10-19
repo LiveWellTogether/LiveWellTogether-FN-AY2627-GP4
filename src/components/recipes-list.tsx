@@ -34,7 +34,6 @@ export function RecipesList() {
   useEffect(() => {
     if (!accountId) return;
     let active = true;
-    setState(null);
     api<RecipeSummary[]>("/recipes", { auth: true, accountId })
       .then((list) => active && setState({ list, error: false }))
       .catch(() => active && setState({ list: [], error: true }));
@@ -50,7 +49,10 @@ export function RecipesList() {
         <DashText size={14} color={colors.textSecondary}>
           {t("recipesUi.error")}
         </DashText>
-        <Button label={t("recipesUi.retry")} onPress={() => setRetry((n) => n + 1)} />
+        <Button label={t("recipesUi.retry")} onPress={() => {
+            setState(null);
+            setRetry((n) => n + 1);
+          }} />
       </View>
     );
 

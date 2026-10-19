@@ -34,7 +34,7 @@ export default function RootLayout() {
             />
             <Stack.Screen
               name="phone-health"
-              options={{ headerShown: true, title: t("phoneHealth.title") }}
+              options={{ headerShown: true, title: t("dashboard.settings") }}
             />
             <Stack.Screen
               name="healthy-recipe/[id]"
