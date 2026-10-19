@@ -426,7 +426,7 @@ export const en = {
     termsAfter: ".",
     termsError: "You need to agree to continue",
     healthConsent:
-      "I give my explicit consent for LiveWellTogether to store and use my health-related information (such as diet, activity, smoking status and body measurements) to give me personal advice. I can withdraw this consent at any time by deleting my account.",
+      "I give my explicit consent for LiveWellTogether to store and use my health-related information (such as steps, sleep, meals, mood and body measurements) to give me personal advice. I can withdraw this consent at any time by deleting my account.",
     healthConsentError: "We need this consent to give you personal advice",
     submit: "Create account",
     haveAccount: "Already have an account?",

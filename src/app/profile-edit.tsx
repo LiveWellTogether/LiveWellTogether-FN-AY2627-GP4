@@ -13,11 +13,9 @@ import { ThemedText } from "@/components/themed-text";
 import {
   AGE_GROUPS,
   BUDGETS,
-  DIET_NEEDS,
   EXERCISE_PREFERENCES,
   GOALS,
   SEX_OPTIONS,
-  SMOKING_OPTIONS,
 } from "@/constants/profile-options";
 import {
   HEIGHT_RANGE_CM,
@@ -50,10 +48,8 @@ function ProfileEditForm() {
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
   const [ageGroup, setAgeGroup] = useState([profile.ageGroup]);
   const [sex, setSex] = useState([profile.sex]);
-  const [smoking, setSmoking] = useState([profile.smoking]);
   const [goals, setGoals] = useState(profile.goals);
   const [budget, setBudget] = useState([profile.budget]);
-  const [dietNeeds, setDietNeeds] = useState(profile.dietNeeds);
   const [exercise, setExercise] = useState([profile.exercise]);
   const [height, setHeight] = useState(
     profile.heightCm ? String(profile.heightCm) : "",
@@ -79,9 +75,10 @@ function ProfileEditForm() {
       displayName: displayName.trim(),
       ageGroup: ageGroup[0],
       sex: sex[0] ?? "prefer_not",
-      smoking: smoking[0],
+      // Smoking and diet needs are no longer asked (sensitive data the app does not use); clear old answers.
+      smoking: "",
       goals,
-      dietNeeds,
+      dietNeeds: [],
       budget: budget[0],
       exercise: exercise[0],
       heightCm: isAdult ? heightValue : undefined,
@@ -135,13 +132,6 @@ function ProfileEditForm() {
       />
 
       <ProfileSelect
-        label={t("profile.smoking")}
-        choices={SMOKING_OPTIONS}
-        selected={smoking}
-        onChange={change(setSmoking)}
-      />
-
-      <ProfileSelect
         label={t("profile.goals")}
         multiple
         choices={GOALS}
@@ -154,14 +144,6 @@ function ProfileEditForm() {
         choices={BUDGETS}
         selected={budget}
         onChange={change(setBudget)}
-      />
-
-      <ProfileSelect
-        label={t("profile.diet")}
-        multiple
-        choices={DIET_NEEDS}
-        selected={dietNeeds}
-        onChange={change(setDietNeeds)}
       />
 
       <ProfileSelect
