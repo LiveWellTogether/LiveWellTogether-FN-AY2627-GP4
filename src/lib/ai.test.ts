@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiErrorCode, aiLanguage, reportPeriod } from "./ai-format";
+import { aiErrorCode, aiLanguage, newIdempotencyKey, reportPeriod } from "./ai-format";
 
 // Same shape as ApiError in ./api (which cannot be imported here: it uses the @/ alias).
 class ApiError extends Error {
@@ -31,5 +31,14 @@ describe("aiLanguage", () => {
 describe("reportPeriod", () => {
   it("shows the calendar days without shifting them", () => {
     expect(reportPeriod({ periodStart: "2026-10-12", periodEnd: "2026-10-18" }, "en-GB")).toBe("12 Oct – 18 Oct");
+  });
+});
+
+describe("newIdempotencyKey", () => {
+  it("is accepted by the API (8 to 64 letters, digits or dashes) and differs per press", () => {
+    const key = newIdempotencyKey();
+    expect(key).toMatch(/^[A-Za-z0-9-]{8,64}$/);
+    expect(newIdempotencyKey()).not.toBe(key);
+    expect(newIdempotencyKey(0, () => 0)).toBe("0-0000000000000000");
   });
 });

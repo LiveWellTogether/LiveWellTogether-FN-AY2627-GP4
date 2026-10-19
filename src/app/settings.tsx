@@ -216,6 +216,12 @@ function SettingsContents() {
       </Section>
       <Section title={t("settingsUi.account")}>
         <SettingRow
+          icon="document"
+          title={t("help.title")}
+          subtitle={t("help.settingsHint")}
+          onPress={() => router.push("/help")}
+        />
+        <SettingRow
           icon="exit"
           title={t("me.logout")}
           subtitle={t("settingsUi.logoutHint")}
