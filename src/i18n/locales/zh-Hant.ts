@@ -411,7 +411,7 @@ export const zhHant: typeof en = {
     termsAfter: "。",
     termsError: "你需要同意才能繼續",
     healthConsent:
-      "我明確同意 LiveWellTogether 儲存及使用我的健康相關資料（例如飲食、運動、吸煙狀況及身體量度），以提供個人化建議。我可隨時透過刪除帳戶撤回此項同意。",
+      "我明確同意 LiveWellTogether 儲存及使用我的健康相關資料（例如步數、睡眠、餐數、心情及身體量度），以提供個人化建議。我可隨時透過刪除帳戶撤回此項同意。",
     healthConsentError: "我們需要此項同意才能提供個人化建議",
     submit: "註冊帳戶",
     haveAccount: "已經有帳戶？",
