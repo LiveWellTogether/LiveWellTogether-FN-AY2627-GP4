@@ -24,6 +24,7 @@ type RequestOptions = {
   body?: unknown;
   auth?: boolean;
   accountId?: string;
+  timeoutMs?: number;
 };
 
 async function send(
@@ -31,14 +32,37 @@ async function send(
   options: RequestOptions,
   accessToken?: string,
 ): Promise<Response> {
-  return fetch(`${BASE_URL}${path}`, {
-    method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-    },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+  const controller = options.timeoutMs ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), options.timeoutMs)
+    : null;
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method: options.method ?? "GET",
+      signal: controller?.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body:
+        options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+    // Buffer the body inside the deadline too, including a stalled response stream.
+    if (controller) {
+      const body = await response.arrayBuffer();
+      return new Response(
+        response.status === 204 || response.status === 205 ? null : body,
+        {
+          status: response.status,
+          statusText: response.statusText,
+          headers: response.headers,
+        },
+      );
+    }
+    return response;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
 }
 
 /** Gets a new access token with the refresh token. Returns null when the user has to sign in again. */
@@ -58,6 +82,7 @@ async function performRefresh(): Promise<string | null> {
   const response = await send("/auth/refresh", {
     method: "POST",
     body: { refreshToken: stored.refreshToken, deviceId: await getDeviceId() },
+    timeoutMs: 15000,
   });
   if (!response.ok) {
     if (response.status === 401) await clearTokens();
