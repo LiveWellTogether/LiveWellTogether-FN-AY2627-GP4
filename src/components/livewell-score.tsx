@@ -1,3 +1,4 @@
+import { useUiScale } from "@/hooks/use-ui-scale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -23,6 +24,11 @@ export function LiveWellScore({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { layoutTextScale } = useUiScale();
+  const [availableWidth, setAvailableWidth] = useState(0);
+  const stacked = availableWidth < 340 || layoutTextScale > 1.2;
+  const scoreSize = 144;
+  const scoreOutside = layoutTextScale > 1.5;
   const [details, setDetails] = useState(false);
   const score = day.score;
   const reason = score.parts
@@ -31,8 +37,9 @@ export function LiveWellScore({
   return (
     <Card>
       <View
+        onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)}
         style={{
-          flexDirection: "row",
+          flexDirection: stacked ? "column" : "row",
           alignItems: "center",
           justifyContent: "flex-start",
           minHeight: 180,
@@ -41,17 +48,16 @@ export function LiveWellScore({
       >
         <View
           style={{
-            width: 112,
+            width: stacked ? "100%" : scoreSize,
             flexShrink: 0,
-            alignSelf: "stretch",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           <View
             style={{
-              width: 112,
-              height: 112,
+              width: scoreOutside ? "100%" : scoreSize,
+              height: scoreOutside ? undefined : scoreSize,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -66,7 +72,7 @@ export function LiveWellScore({
             }
           >
             <Rings
-              size={112}
+              size={scoreSize}
               strokeWidth={9}
               rings={[
                 {
@@ -79,11 +85,11 @@ export function LiveWellScore({
             />
             <View
               style={{
-                position: "absolute",
+                position: scoreOutside ? "relative" : "absolute",
                 alignItems: "center",
                 justifyContent: "center",
                 width: "100%",
-                height: "100%",
+                height: scoreOutside ? undefined : "100%",
               }}
             >
               <DashText size={26} weight="800" color={theme.text}>
@@ -99,7 +105,7 @@ export function LiveWellScore({
             accessibilityLabel={t("wellness.breakdown")}
             onPress={() => setDetails(true)}
             style={({ pressed }) => ({
-              minHeight: 44,
+              minHeight: 48,
               width: "100%",
               alignItems: "center",
               justifyContent: "center",
@@ -116,7 +122,14 @@ export function LiveWellScore({
             </DashText>
           </Pressable>
         </View>
-        <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
+        <View
+          style={{
+            flex: stacked ? undefined : 1,
+            width: stacked ? "100%" : undefined,
+            minWidth: 0,
+            gap: 10,
+          }}
+        >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <ThemedText type="smallBold" style={{ flex: 1 }}>
               {t("wellness.scoreTitle")}
@@ -130,7 +143,7 @@ export function LiveWellScore({
                 onPress={onAiPress}
                 style={({ pressed }) => ({
                   minWidth: 64,
-                  minHeight: 44,
+                  minHeight: 48,
                   paddingHorizontal: 8,
                   flexDirection: "row",
                   alignItems: "center",

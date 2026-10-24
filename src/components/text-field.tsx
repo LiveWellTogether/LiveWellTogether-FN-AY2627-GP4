@@ -1,11 +1,11 @@
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps, View } from "react-native";
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useUiScale } from '@/hooks/use-ui-scale';
+import { ThemedText } from "@/components/themed-text";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { useUiScale } from "@/hooks/use-ui-scale";
 
-type TextFieldProps = Omit<TextInputProps, 'style'> & {
+type TextFieldProps = Omit<TextInputProps, "style"> & {
   label: string;
   error?: string;
 };
@@ -33,7 +33,11 @@ export function TextField({ label, error, ...inputProps }: TextFieldProps) {
         {...inputProps}
       />
       {error ? (
-        <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
+        <ThemedText
+          type="small"
+          themeColor="danger"
+          accessibilityLiveRegion="polite"
+        >
           {error}
         </ThemedText>
       ) : null}
@@ -49,5 +53,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Spacing.three,
     paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
   },
 });

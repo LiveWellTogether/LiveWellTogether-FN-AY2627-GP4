@@ -1,14 +1,14 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from "react-native";
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useUiScale } from '@/hooks/use-ui-scale';
+import { ThemedText } from "@/components/themed-text";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { useUiScale } from "@/hooks/use-ui-scale";
 
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: "primary" | "secondary" | "danger";
   disabled?: boolean;
   accessibilityLabel?: string;
 };
@@ -16,14 +16,14 @@ type ButtonProps = {
 export function Button({
   label,
   onPress,
-  variant = 'primary',
+  variant = "primary",
   disabled = false,
   accessibilityLabel,
 }: ButtonProps) {
   const theme = useTheme();
   const { minTap } = useUiScale();
-  const isSecondary = variant === 'secondary';
-  const fillColor = variant === 'danger' ? theme.danger : theme.accent;
+  const isSecondary = variant === "secondary";
+  const fillColor = variant === "danger" ? theme.danger : theme.accent;
 
   return (
     <Pressable
@@ -36,12 +36,22 @@ export function Button({
         styles.base,
         { minHeight: minTap },
         isSecondary
-          ? { backgroundColor: 'transparent', borderColor: theme.accent, borderWidth: 2 }
+          ? {
+              backgroundColor: "transparent",
+              borderColor: theme.accent,
+              borderWidth: 2,
+            }
           : { backgroundColor: fillColor },
         pressed && styles.pressed,
         disabled && styles.disabled,
-      ]}>
-      <ThemedText type="default" center themeColor={isSecondary ? 'accent' : 'onAccent'} style={styles.label}>
+      ]}
+    >
+      <ThemedText
+        type="default"
+        center
+        themeColor={isSecondary ? "accent" : "onAccent"}
+        style={styles.label}
+      >
         {label}
       </ThemedText>
     </Pressable>
@@ -51,9 +61,10 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.two,
     borderRadius: Spacing.three,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   label: {
     fontWeight: 700,

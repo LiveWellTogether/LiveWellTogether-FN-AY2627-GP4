@@ -44,6 +44,7 @@ export function ThemedText({
     type === "link" && styles.link,
     type === "linkPrimary" && styles.linkPrimary,
     type === "code" && styles.code,
+    style,
   ]);
 
   const fontSize = typeStyle.fontSize;
@@ -65,7 +66,6 @@ export function ThemedText({
         typeStyle,
         scaledStyle,
         center && styles.center,
-        style,
       ]}
       {...rest}
     />
@@ -77,13 +77,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   small: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: 500,
   },
   smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: 700,
   },
   default: {
@@ -103,15 +103,15 @@ const styles = StyleSheet.create({
   },
   link: {
     lineHeight: 30,
-    fontSize: 14,
+    fontSize: 16,
   },
   linkPrimary: {
     lineHeight: 30,
-    fontSize: 14,
+    fontSize: 16,
   },
   code: {
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    fontSize: 14,
   },
 });
