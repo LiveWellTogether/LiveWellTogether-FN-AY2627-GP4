@@ -524,7 +524,7 @@ export const en = {
     code: "6 digit code",
     verify: "Verify",
     resend: "Send a new code",
-    resent: "A new code is on its way.",
+    resent: "A new code is on its way. Use the code in the newest email; older codes no longer work.",
     wrong: "The code is wrong or has expired.",
     once: "You only need to do this once on this device.",
   },

@@ -6,8 +6,11 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 /** Local vector artwork for the introduction; decorative rather than actual health data. */
 export function IntroIllustration({
   scene,
+  height = 210,
 }: {
   scene: "activity" | "goals" | "comfort";
+  /** Drawing height; the intro shrinks it on short screens so the page fits without scrolling. */
+  height?: number;
 }) {
   const theme = useTheme();
   const green = theme.accent;
@@ -20,7 +23,7 @@ export function IntroIllustration({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Svg width="100%" height={210} viewBox="0 0 320 240" aria-hidden>
+      <Svg width="100%" height={height} viewBox="0 0 320 240" aria-hidden>
         <Circle cx={160} cy={124} r={96} fill={theme.backgroundSelected} />
         <Circle cx={260} cy={66} r={7} fill="#FFB58A" />
         <Circle cx={54} cy={173} r={5} fill={green} />

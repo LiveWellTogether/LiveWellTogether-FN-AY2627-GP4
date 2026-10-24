@@ -505,7 +505,7 @@ export const zhHant: typeof en = {
     code: "6 位數驗證碼",
     verify: "驗證",
     resend: "重新寄出驗證碼",
-    resent: "新的驗證碼已寄出。",
+    resent: "新的驗證碼已寄出。請使用最新一封電郵的驗證碼，舊的驗證碼已失效。",
     wrong: "驗證碼不正確或已過期。",
     once: "在這部裝置上只需要驗證一次。",
   },
