@@ -42,8 +42,8 @@ export function MetricInfoTitle({
         hitSlop={8}
         onPress={() => setOpen(true)}
         style={({ pressed }) => ({
-          minWidth: 28,
-          minHeight: 28,
+          minWidth: 48,
+          minHeight: 48,
           alignItems: "center",
           justifyContent: "center",
           opacity: pressed ? 0.6 : 1,
@@ -60,7 +60,13 @@ export function MetricInfoTitle({
             justifyContent: "center",
           }}
         >
-          <DashText size={8} weight="800" color={colors.textSecondary}>
+          <DashText
+            decorative
+            allowFontScaling={false}
+            size={8}
+            weight="800"
+            color={colors.textSecondary}
+          >
             !
           </DashText>
         </View>

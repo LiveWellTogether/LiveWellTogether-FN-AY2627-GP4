@@ -100,3 +100,24 @@ describe("bounded account-owned sync requests", () => {
     expect(await api("/health/day", { timeoutMs: 15000 })).toBeUndefined();
   });
 });
+
+
+it.each([undefined, 15000])("preserves custom headers through auth retry with timeout %s", async (timeoutMs) => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response('{}', { status: 401 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 'account-a', refreshToken: 'next', expiresIn: 60 }), { status: 200 }))
+    .mockResolvedValueOnce(new Response('{"ok":true}', { status: 200 }));
+  vi.stubGlobal('fetch', fetch);
+  expect(await api('/ai/insights', {
+    method: 'POST', auth: true, accountId: 'account-a', timeoutMs,
+    headers: { 'Idempotency-Key': 'request-123' }, body: { date: '2026-10-24' },
+  })).toEqual({ ok: true });
+  for (const call of [fetch.mock.calls[0], fetch.mock.calls[2]]) {
+    expect(call[1].headers).toMatchObject({
+      'Content-Type': 'application/json', 'Idempotency-Key': 'request-123', Authorization: 'Bearer account-a',
+    });
+    expect(call[1].body).toBe(JSON.stringify({ date: '2026-10-24' }));
+  }
+  expect(fetch.mock.calls[1][1].headers['Idempotency-Key']).toBeUndefined();
+  expect(vi.getTimerCount()).toBe(0);
+});

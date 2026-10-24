@@ -25,6 +25,9 @@ type RequestOptions = {
   auth?: boolean;
   accountId?: string;
   timeoutMs?: number;
+  /** Extra request headers, for example an Idempotency-Key. */
+  headers?: Record<string, string>;
+
 };
 
 async function send(
@@ -42,6 +45,7 @@ async function send(
       signal: controller?.signal,
       headers: {
         "Content-Type": "application/json",
+        ...options.headers,
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
       body:
@@ -63,6 +67,7 @@ async function send(
   } finally {
     if (timer !== null) clearTimeout(timer);
   }
+
 }
 
 /** Gets a new access token with the refresh token. Returns null when the user has to sign in again. */

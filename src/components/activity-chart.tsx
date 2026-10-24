@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useUiScale } from "@/hooks/use-ui-scale";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -34,10 +35,20 @@ export function ActivityChart({
   accessibilityLabel,
 }: ActivityChartProps) {
   const reduced = useReduceMotion();
+  const { layoutTextScale } = useUiScale();
+  const [width, setWidth] = useState(0);
+  const labelWidth = 40 * layoutTextScale;
+  const visibleEvery = Math.max(
+    labelEvery,
+    width > 0 ? Math.ceil((bars.length * labelWidth) / width) : labelEvery,
+  );
   const { ref, visible } = useChartVisibility();
   const max = Math.max(1, ...bars.map((bar) => bar.value));
   return (
-    <View ref={ref}>
+    <View
+      ref={ref}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
       <View
         accessible
         accessibilityRole="image"
@@ -66,12 +77,12 @@ export function ActivityChart({
               key={`${bar.label}-axis-${index}`}
               style={[styles.slot, compact && { minWidth: 0 }]}
             >
-              {index % labelEvery === 0 ? (
+              {index % visibleEvery === 0 ? (
                 <DashText
                   size={10}
                   color={labelColor}
                   numberOfLines={1}
-                  style={[styles.axisText, compact && { width: "100%" }]}
+                  style={[styles.axisText, { width: labelWidth }]}
                 >
                   {bar.label}
                 </DashText>

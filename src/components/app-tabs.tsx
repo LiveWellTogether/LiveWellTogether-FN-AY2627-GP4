@@ -12,7 +12,10 @@ export default function AppTabs() {
       backgroundColor={colors.background}
       indicatorColor={colors.backgroundElement}
       tintColor={colors.accent}
-      labelStyle={{ selected: { color: colors.accent } }}
+      labelStyle={{
+        default: { fontSize: 14 },
+        selected: { fontSize: 14, color: colors.accent },
+      }}
     >
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Label>{t("tabs.home")}</NativeTabs.Trigger.Label>
