@@ -1,3 +1,10 @@
+import { AppState } from "react-native";
+import {
+  drainWellnessQueue,
+  enqueueDraft,
+  pendingDays,
+  type SavedWellness,
+} from "@/lib/wellness-queue";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
@@ -11,21 +18,10 @@ import {
 import { api, ApiError } from "@/lib/api";
 import { loadTokens, subscribeSession } from "@/lib/tokens";
 import { dateInZone, DEFAULT_UNITS, type UnitPreferences } from "@/lib/units";
-import {
-  applyDraft,
-  visibleDays,
-  emptyDay,
-  type Day,
-  type DraftMetrics,
-} from "@/lib/wellness-model";
+import { emptyDay, type Day, type DraftMetrics } from "@/lib/wellness-model";
 import { useAppState } from "@/state/app-state";
 
-type Saved = {
-  preferences: UnitPreferences;
-  days: Record<string, Day>;
-  queue: DraftMetrics[];
-  preferencesPending: boolean;
-};
+type Saved = SavedWellness;
 type WellnessState = {
   day: Day | null;
   accountId: string | null;
@@ -38,7 +34,7 @@ type WellnessState = {
   savePreferences: (
     preferences: UnitPreferences,
   ) => Promise<"synced" | "pending">;
-  discardPending: () => Promise<void>;
+  discardPending: (date?: string) => Promise<void>;
   pendingDrafts: DraftMetrics[];
   daysByDate: Record<string, Day>;
   cacheDay: (day: Day, accountId: string) => Promise<void>;
@@ -76,6 +72,9 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
   const owner = useRef<string | null>(null);
   const saved = useRef<Saved>(fresh());
   const work = useRef<Promise<unknown>>(Promise.resolve());
+  const refreshing = useRef<Promise<void> | null>(null);
+  const sessionVersion = useRef(0);
+  const displayOwner = useRef<string | null>(null);
   const stepGoal = useRef(profile.stepGoal ?? 8000);
   useEffect(() => {
     stepGoal.current = profile.stepGoal ?? 8000;
@@ -87,17 +86,23 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
     return next;
   }
   async function identify() {
+    const version = sessionVersion.current;
     const tokens = await loadTokens();
     const id = tokens ? accountFromToken(tokens.accessToken) : null;
+    let next = saved.current;
     if (id !== owner.current) {
-      owner.current = id;
       const raw = id ? await AsyncStorage.getItem("lw.wellness." + id) : null;
       try {
-        saved.current = raw ? { ...fresh(), ...JSON.parse(raw) } : fresh();
+        next = raw ? { ...fresh(), ...JSON.parse(raw) } : fresh();
       } catch {
-        saved.current = fresh();
+        next = fresh();
       }
     }
+    if (version !== sessionVersion.current)
+      throw new ApiError(401, "Account changed");
+    saved.current = next;
+    owner.current = id;
+    displayOwner.current = id;
     return id;
   }
   async function persist() {
@@ -109,18 +114,14 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
     );
   }
   function publish() {
-    if (!active.current) return;
+    if (!active.current || owner.current !== displayOwner.current) return;
     const state = saved.current;
     setAccountId(owner.current);
     setPreferences(state.preferences);
     const today = dateInZone(state.preferences.timeZone);
-    let visible: Record<string, Day>;
-    try {
-      visible = visibleDays(state.days, state.queue, stepGoal.current);
-    } catch {
-      visible = { ...state.days };
-      setError("conflict");
-    }
+    const preview = pendingDays(state, stepGoal.current);
+    const visible = preview.days;
+    if (preview.conflicts.size) setError("conflict");
     setDaysByDate(owner.current ? visible : {});
     setDay(owner.current ? (visible[today] ?? emptyDay(today)) : null);
     setPending(state.queue.length + Number(state.preferencesPending));
@@ -132,6 +133,7 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
         method: "PUT",
         auth: true,
         accountId: owner.current ?? undefined,
+        timeoutMs: 15000,
         body: saved.current.preferences,
       });
       const old: Saved = JSON.parse(JSON.stringify(saved.current));
@@ -144,24 +146,45 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
         throw reason;
       }
     }
-    while (saved.current.queue.length) {
-      const draft = saved.current.queue[0];
-      const next = await api<Day>("/health/metrics", {
-        method: "PUT",
-        auth: true,
-        accountId: owner.current ?? undefined,
-        body: draft,
-      });
-      const old: Saved = JSON.parse(JSON.stringify(saved.current));
-      saved.current.days[draft.date] = next;
-      saved.current.queue.shift();
-      try {
-        await persist();
-      } catch (reason) {
-        saved.current = old;
-        throw reason;
+    const conflicts = await drainWellnessQueue({
+      read: () => saved.current,
+      send: (draft) =>
+        api<Day>("/health/metrics", {
+          method: "PUT",
+          auth: true,
+          accountId: owner.current ?? undefined,
+          timeoutMs: 15000,
+          body: draft,
+        }),
+      commit: async (next) => {
+        if (!owner.current) throw new ApiError(401, "Account changed");
+        await AsyncStorage.setItem(
+          "lw.wellness." + owner.current,
+          JSON.stringify(next),
+        );
+        saved.current = next;
+      },
+      isConflict: (reason) =>
+        reason instanceof ApiError && reason.status === 409,
+    });
+    if (conflicts.size) {
+      const days = { ...saved.current.days };
+      for (const date of conflicts) {
+        days[date] = await api<Day>("/health/day?date=" + date, {
+          auth: true,
+          accountId: owner.current ?? undefined,
+          timeoutMs: 15000,
+        });
       }
+      const next = { ...saved.current, days };
+      if (!owner.current) throw new ApiError(401, "Account changed");
+      await AsyncStorage.setItem(
+        "lw.wellness." + owner.current,
+        JSON.stringify(next),
+      );
+      saved.current = next;
     }
+    return conflicts.size > 0;
   }, []);
   function report(reason: unknown) {
     const kind =
@@ -172,50 +195,77 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
           : "network";
     if (active.current) setError(kind);
   }
-  const refresh = useCallback(
-    () =>
-      serial(async () => {
-        try {
-          const id = await identify();
-          publish();
-          if (!id) {
-            if (active.current) setError("auth");
-            return;
-          }
-          await sync();
-          const prefs = await api<UnitPreferences>("/me/preferences", {
-            auth: true,
-            accountId: owner.current ?? undefined,
-          });
-          saved.current.preferences = prefs;
-          const date = dateInZone(prefs.timeZone);
-          saved.current.days[date] = await api<Day>(
-            "/health/day?date=" + date,
-            { auth: true, accountId: owner.current ?? undefined },
-          );
-          await persist();
-          if (active.current) setError(null);
-        } catch (reason) {
-          report(reason);
-        } finally {
-          publish();
-          if (active.current) setLoading(false);
+  const refresh = useCallback(() => {
+    if (refreshing.current) return refreshing.current;
+    const request = serial(async () => {
+      try {
+        const id = await identify();
+        publish();
+        if (!id) {
+          if (active.current) setError("auth");
+          return;
         }
-      }),
-    [sync],
-  );
+        const hasConflict = await sync();
+        const prefs = await api<UnitPreferences>("/me/preferences", {
+          auth: true,
+          accountId: owner.current ?? undefined,
+          timeoutMs: 15000,
+        });
+        saved.current.preferences = prefs;
+        const date = dateInZone(prefs.timeZone);
+        saved.current.days[date] = await api<Day>("/health/day?date=" + date, {
+          auth: true,
+          accountId: owner.current ?? undefined,
+          timeoutMs: 15000,
+        });
+        await persist();
+        if (active.current) setError(hasConflict ? "conflict" : null);
+      } catch (reason) {
+        report(reason);
+      } finally {
+        publish();
+        if (active.current) setLoading(false);
+      }
+    });
+    refreshing.current = request;
+    void request.finally(() => {
+      refreshing.current = null;
+    });
+    return request;
+  }, [sync]);
   useEffect(() => {
     active.current = true;
     void refresh();
     const unsubscribe = subscribeSession(() => {
-      void refresh();
+      // Immediately hide the old account while its in-flight request finishes.
+      sessionVersion.current++;
+      displayOwner.current = null;
+      setAccountId(null);
+      setDay(null);
+      setDaysByDate({});
+      setPending(0);
+      setPendingDrafts([]);
+      setError(null);
+      void (refreshing.current ?? Promise.resolve()).then(() => refresh());
     });
+    const foreground = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refresh();
+    });
+    let ticks = 0;
     const timer = setInterval(() => {
-      void refresh();
-    }, 60000);
+      if (AppState.currentState && AppState.currentState !== "active") return;
+      ticks++;
+      if (
+        saved.current.queue.length ||
+        saved.current.preferencesPending ||
+        ticks % 4 === 0
+      )
+        void refresh();
+    }, 15000);
     return () => {
       active.current = false;
       unsubscribe();
+      foreground.remove();
       clearInterval(timer);
     };
   }, [refresh]);
@@ -225,12 +275,7 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
         throw new ApiError(401, "Account changed");
       const old: Saved = JSON.parse(JSON.stringify(saved.current));
       try {
-        saved.current.days[draft.date] = applyDraft(
-          saved.current.days[draft.date] ?? emptyDay(draft.date),
-          draft,
-          stepGoal.current,
-        );
-        saved.current.queue.push(draft);
+        saved.current = enqueueDraft(saved.current, draft, stepGoal.current);
         await persist();
       } catch (reason) {
         saved.current = old;
@@ -238,10 +283,12 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
       }
       publish();
       try {
-        await sync();
-        setError(null);
+        const hasConflict = await sync();
+        setError(hasConflict ? "conflict" : null);
         publish();
-        return "synced" as const;
+        return saved.current.queue.length || saved.current.preferencesPending
+          ? ("pending" as const)
+          : ("synced" as const);
       } catch (reason) {
         report(reason);
         publish();
@@ -263,10 +310,12 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
       }
       publish();
       try {
-        await sync();
-        setError(null);
+        const hasConflict = await sync();
+        setError(hasConflict ? "conflict" : null);
         publish();
-        return "synced" as const;
+        return saved.current.queue.length || saved.current.preferencesPending
+          ? ("pending" as const)
+          : ("synced" as const);
       } catch (reason) {
         report(reason);
         publish();
@@ -290,31 +339,45 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
         throw new ApiError(401, "Account changed");
       return JSON.parse(JSON.stringify(saved.current)) as Saved;
     });
-  const discardPending = () =>
+  const discardPending = (selectedDate?: string) =>
     serial(async () => {
-      if (!(await identify())) throw new ApiError(401, "Sign in first");
-      const nextPrefs = await api<UnitPreferences>("/me/preferences", {
-        auth: true,
-        accountId: owner.current ?? undefined,
-      });
+      if (!accountId || (await identify()) !== accountId)
+        throw new ApiError(401, "Account changed");
+      const nextPrefs = selectedDate
+        ? saved.current.preferences
+        : await api<UnitPreferences>("/me/preferences", {
+            auth: true,
+            accountId,
+            timeoutMs: 15000,
+          });
       const today = dateInZone(nextPrefs.timeZone);
-      const nextDay = await api<Day>("/health/day?date=" + today, {
-        auth: true,
-        accountId: owner.current ?? undefined,
-      });
-      const old: Saved = JSON.parse(JSON.stringify(saved.current));
-      saved.current = {
-        preferences: nextPrefs,
-        days: { [today]: nextDay },
-        queue: [],
-        preferencesPending: false,
-      };
-      try {
-        await persist();
-      } catch (reason) {
-        saved.current = old;
-        throw reason;
+      const dates = selectedDate
+        ? new Set([selectedDate])
+        : new Set([today, ...saved.current.queue.map((draft) => draft.date)]);
+      const days = { ...saved.current.days };
+      for (const date of dates) {
+        days[date] = await api<Day>("/health/day?date=" + date, {
+          auth: true,
+          accountId,
+          timeoutMs: 15000,
+        });
       }
+      const next: Saved = {
+        preferences: nextPrefs,
+        days,
+        queue: selectedDate
+          ? saved.current.queue.filter((draft) => draft.date !== selectedDate)
+          : [],
+        preferencesPending: selectedDate
+          ? saved.current.preferencesPending
+          : false,
+      };
+      // Refresh must succeed and the replacement must reach disk before any local changes are removed.
+      await AsyncStorage.setItem(
+        "lw.wellness." + accountId,
+        JSON.stringify(next),
+      );
+      saved.current = next;
       publish();
       setError(null);
     });

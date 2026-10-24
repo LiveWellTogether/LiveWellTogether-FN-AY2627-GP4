@@ -5,10 +5,14 @@ import { Card } from "@/components/card";
 import { ThemedText } from "@/components/themed-text";
 import { useWellness } from "@/state/wellness-state";
 export function PendingWellness() {
+  const { accountId } = useWellness();
+  return <PendingWellnessReview key={accountId ?? "signed-out"} />;
+}
+function PendingWellnessReview() {
   const { t } = useTranslation();
   const { pending, pendingDrafts, refresh, discardPending } = useWellness();
   const [review, setReview] = useState(false);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   if (!pending) return null;
@@ -16,8 +20,10 @@ export function PendingWellness() {
     setBusy(true);
     setError(false);
     try {
-      await discardPending();
-      setConfirm(false);
+      await discardPending(
+        confirm === "all" ? undefined : (confirm ?? undefined),
+      );
+      setConfirm(null);
     } catch {
       setError(true);
     } finally {
@@ -26,7 +32,10 @@ export function PendingWellness() {
   }
   return (
     <Card>
-      <ThemedText>{t("wellness.pendingCount", { count: pending })}</ThemedText>
+      <ThemedText accessibilityLiveRegion="polite">
+        {t("wellness.pendingCount", { count: pending })}
+      </ThemedText>
+      <ThemedText type="small">{t("wellness.autoSync")}</ThemedText>
       <Button
         label={t("wellness.retrySync")}
         onPress={() => {
@@ -48,19 +57,37 @@ export function PendingWellness() {
               {draft.metrics
                 .map((m) => t("wellness.metric." + m.type) + ": " + m.value)
                 .join(" · ")}
+              {draft.clearWeight
+                ? " · " + t("wellness.clearWeightPending")
+                : ""}
             </ThemedText>
           ))}
+          {[...new Set(pendingDrafts.map((draft) => draft.date))].map(
+            (date) => (
+              <Button
+                key={date}
+                label={t("wellness.useServerDate", { date })}
+                variant="secondary"
+                onPress={() => setConfirm(date)}
+                disabled={busy}
+              />
+            ),
+          )}
           <Button
             label={t("wellness.discardPending")}
             variant="secondary"
-            onPress={() => setConfirm(true)}
+            onPress={() => setConfirm("all")}
             disabled={busy}
           />
         </>
       ) : null}
       {confirm ? (
         <>
-          <ThemedText>{t("wellness.discardConfirm")}</ThemedText>
+          <ThemedText>
+            {confirm === "all"
+              ? t("wellness.discardConfirm")
+              : t("wellness.discardDateConfirm", { date: confirm })}
+          </ThemedText>
           <Button
             label={t("wellness.confirm")}
             variant="danger"
@@ -70,7 +97,7 @@ export function PendingWellness() {
           <Button
             label={t("common.cancel")}
             variant="secondary"
-            onPress={() => setConfirm(false)}
+            onPress={() => setConfirm(null)}
             disabled={busy}
           />
         </>

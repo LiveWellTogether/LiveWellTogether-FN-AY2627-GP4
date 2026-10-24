@@ -213,6 +213,10 @@ export const en = {
   appearance: { title: "Appearance", light: "Light", dark: "Dark" },
   wellness: {
     retrySync: "Retry sync",
+    autoSync: "Saved on this device. Pending changes retry automatically while the app is open and when you return to it.",
+    useServerDate: "Use server data for {{date}}",
+    discardDateConfirm: "Discard unsynced changes for {{date}} and load its server records? Changes for other dates stay queued.",
+    clearWeightPending: "Remove daily weight",
     manualTitle: "Daily activity",
     manualNote:
       "Enter today's activity or review data synced from your phone. Blank fields stay unrecorded.",
@@ -229,7 +233,7 @@ export const en = {
     offline:
       "Offline or server unavailable. Showing saved data; new records will wait to sync.",
     conflict:
-      "Phone data changed. Review or discard pending entries before retrying.",
+      "Phone data changed. Pending changes for that date need review. Other dates can still sync. Choose server data to discard that date’s local changes; phone data is never overwritten automatically.",
     pendingCount: "Pending changes: {{count}}",
     quickTitle: "Quick check-in",
     waterAmount: "Water: {{ml}} ml",
