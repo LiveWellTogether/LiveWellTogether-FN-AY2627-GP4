@@ -14,6 +14,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: npm audit (production dependencies, report only)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
       # expo start normally writes this file (it is in .gitignore); CI needs it for CSS and asset types.
       - name: Expo types
         run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
