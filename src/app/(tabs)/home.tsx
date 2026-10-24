@@ -64,7 +64,7 @@ export default function DashboardScreen() {
   const { profile, settings } = useAppState();
   const { textScale } = useUiScale();
   const { width } = useWindowDimensions();
-  const wide = width >= 640 && textScale === 1;
+  const wide = width >= 640 && textScale <= 1.15;
   const colors = dashboardColors(settings);
   const [range, setRange] = useState<FilterRange>("week");
   const { snapshot, refresh } = useHealthData(range);

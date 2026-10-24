@@ -1,9 +1,15 @@
+import { useState } from "react";
+import { useUiScale } from "@/hooks/use-ui-scale";
+import { activityRingLayout } from "@/lib/readability";
 import { MetricInfoTitle } from "@/components/metric-info-title";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import { DashText } from "@/components/dash-text";
-import { WellnessIcon, type WellnessIconName } from "@/components/wellness-icon";
+import {
+  WellnessIcon,
+  type WellnessIconName,
+} from "@/components/wellness-icon";
 import type { DashboardColors } from "@/constants/dashboard-theme";
 
 /**
@@ -31,7 +37,12 @@ export function ActivityCard({
   distanceColor: string;
 }) {
   const { t } = useTranslation();
-  const progress = stepGoal > 0 ? Math.max(0, Math.min(1, steps / stepGoal)) : 0;
+  const { layoutTextScale } = useUiScale();
+  const [availableWidth, setAvailableWidth] = useState(0);
+  const stepsText = Math.round(steps).toLocaleString();
+  const layout = activityRingLayout(availableWidth, layoutTextScale, stepsText);
+  const progress =
+    stepGoal > 0 ? Math.max(0, Math.min(1, steps / stepGoal)) : 0;
   const r = 40;
   const circumference = 2 * Math.PI * r;
   const percent = Math.round(progress * 100);
@@ -55,8 +66,9 @@ export function ActivityCard({
         <WellnessIcon name="steps" size={18} color={colors.distance} />
       </View>
       <View
+        onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)}
         style={{
-          flexDirection: "row",
+          flexDirection: layout.stacked ? "column" : "row",
           alignItems: "center",
           gap: 16,
           flexWrap: "wrap",
@@ -65,9 +77,14 @@ export function ActivityCard({
         <View
           accessible
           accessibilityLabel={`${t("dashboard.steps")}: ${Math.round(steps)}, ${t("activityProgress.goal")}: ${Math.round(stepGoal)}`}
-          style={{ width: 112, height: 112 }}
+          style={{
+            width: "100%",
+            maxWidth: layout.stacked ? undefined : 160,
+            alignItems: "center",
+            gap: 8,
+          }}
         >
-          <Svg width={112} height={112} viewBox="0 0 100 100" aria-hidden>
+          <Svg width={160} height={160} viewBox="0 0 100 100" aria-hidden>
             <Circle
               cx={50}
               cy={50}
@@ -91,7 +108,7 @@ export function ActivityCard({
           <View
             pointerEvents="none"
             style={{
-              position: "absolute",
+              position: layout.numberOutside ? "relative" : "absolute",
               top: 0,
               right: 0,
               bottom: 0,
@@ -101,16 +118,23 @@ export function ActivityCard({
             }}
           >
             <DashText size={20} weight="800" color={colors.text}>
-              {Math.round(steps).toLocaleString()}
-            </DashText>
-            <DashText size={10} color={colors.textSecondary}>
-              {t("dashboard.stepsOfGoal", {
-                goal: Math.round(stepGoal).toLocaleString(),
-              })}
+              {stepsText}
             </DashText>
           </View>
         </View>
-        <View style={{ flex: 1, minWidth: 150, gap: 10 }}>
+        <View
+          style={{
+            flex: layout.stacked ? undefined : 1,
+            width: layout.stacked ? "100%" : undefined,
+            minWidth: 0,
+            gap: 12,
+          }}
+        >
+          <DashText size={14} color={colors.textSecondary}>
+            {t("dashboard.stepsOfGoal", {
+              goal: Math.round(stepGoal).toLocaleString(),
+            })}
+          </DashText>
           <Row
             icon="steps"
             color={colors.distance}
@@ -161,13 +185,24 @@ function Row({
   colors: DashboardColors;
 }) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${value} ${unit}`}
+      style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+    >
       <WellnessIcon name={icon} size={18} color={color} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <DashText size={11} color={colors.textSecondary}>
           {label}
         </DashText>
-        <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "baseline",
+            flexWrap: "wrap",
+            gap: 4,
+          }}
+        >
           <DashText size={18} weight="800" color={colors.text}>
             {value}
           </DashText>
