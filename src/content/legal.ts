@@ -8,15 +8,13 @@ export type LegalDocument = {
 export type LegalKind = 'terms' | 'privacy';
 
 /** Last change to these texts. Update it with every change. */
-export const LEGAL_UPDATED = '2026-10-19';
+export const LEGAL_UPDATED = '2026-10-24';
 
-/**
- * Who to contact. Replace with the Group 4 shared mailbox once it exists; it appears in both texts.
- * TODO(SEC-03): add the shared contact email before any public release.
- */
+/** Who to contact: the Group 4 shared mailbox (PM-31). It appears in both texts. */
+const CONTACT_EMAIL = 'live_well_together@outlook.com';
 const CONTACT = {
-  en: 'the Group 4 project team (a contact email will be added before any public release)',
-  'zh-Hant': 'Group 4 專題團隊（公開推出前會補上聯絡電郵）',
+  en: `the Group 4 project team at ${CONTACT_EMAIL}`,
+  'zh-Hant': `Group 4 專題團隊（電郵：${CONTACT_EMAIL}）`,
 };
 
 /**
