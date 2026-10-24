@@ -24,6 +24,8 @@ type RequestOptions = {
   body?: unknown;
   auth?: boolean;
   accountId?: string;
+  /** Extra request headers, for example an Idempotency-Key. */
+  headers?: Record<string, string>;
 };
 
 async function send(
@@ -35,6 +37,7 @@ async function send(
     method: options.method ?? "GET",
     headers: {
       "Content-Type": "application/json",
+      ...options.headers,
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),

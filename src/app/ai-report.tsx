@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -16,6 +16,7 @@ import {
   createAiReport,
   getAiStatus,
   giveAiConsent,
+  newIdempotencyKey,
   withdrawAiConsent,
   type AiErrorCode,
   type AiReport,
@@ -44,6 +45,8 @@ export default function AiReportScreen() {
   const [report, setReport] = useState<AiReport | null>(null);
   const [confirmOff, setConfirmOff] = useState(false);
   const [turnedOff, setTurnedOff] = useState(false);
+  // One key per "Analyse" press; kept after a network error so a retry cannot make a second report.
+  const pressKey = useRef<string | null>(null);
 
   useEffect(() => {
     if (!accountId) return;
@@ -120,11 +123,14 @@ export default function AiReportScreen() {
     }
     setAskFewDays(false);
     setWriting(true);
+    pressKey.current ??= newIdempotencyKey();
     try {
-      setReport(await createAiReport(account, aiLanguage(i18n.language), confirmFewDays));
+      setReport(await createAiReport(account, aiLanguage(i18n.language), confirmFewDays, pressKey.current));
+      pressKey.current = null;
       setReload((n) => n + 1);
     } catch (reason) {
       const code = aiErrorCode(reason);
+      if (code !== "network") pressKey.current = null;
       if (code === "fewDays") setAskFewDays(true);
       else setError(code);
       setReload((n) => n + 1);
@@ -168,7 +174,7 @@ export default function AiReportScreen() {
               {t("ai.quota", { left: status.quota.left, limit: status.quota.limit })}
             </DashText>
           ) : null}
-          {!status.available ? message(t("ai.errors.unavailable")) : null}
+          {!status.available ? message(t("ai.unavailable." + (status.unavailableReason ?? "down"))) : null}
           {writing ? (
             <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
               <ActivityIndicator />

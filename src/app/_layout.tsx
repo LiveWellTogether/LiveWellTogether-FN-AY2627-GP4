@@ -33,6 +33,10 @@ export default function RootLayout() {
               options={{ headerShown: true, title: t("headers.recipe") }}
             />
             <Stack.Screen
+              name="help"
+              options={{ headerShown: true, title: "" }}
+            />
+            <Stack.Screen
               name="ai-report"
               options={{ headerShown: true, title: "" }}
             />

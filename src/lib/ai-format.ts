@@ -23,6 +23,12 @@ export function aiErrorCode(error: unknown): AiErrorCode {
   return status >= 500 ? "unavailable" : "network";
 }
 
+/** A fresh key for one "Analyse" press; a retry of the same press reuses it (DV-40). */
+export function newIdempotencyKey(now = Date.now(), random = Math.random): string {
+  const part = () => Math.floor(random() * 0x100000000).toString(16).padStart(8, "0");
+  return `${now.toString(36)}-${part()}${part()}`;
+}
+
 /** Report language: Traditional Chinese when the app is in Chinese, otherwise English. */
 export function aiLanguage(appLanguage: string): "en" | "zh-Hant" {
   return appLanguage.startsWith("zh") ? "zh-Hant" : "en";
