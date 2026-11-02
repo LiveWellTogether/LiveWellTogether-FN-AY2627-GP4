@@ -81,6 +81,8 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           npx --yes vercel@65.9.0 link --yes --project livewelltogether --token "$VERCEL_TOKEN"
+          # link also downloads the project's Vercel settings into .env.local; never upload them.
+          rm -f .env.local
           if [ "$PRODUCTION" = "true" ]; then
             url=$(npx vercel@65.9.0 deploy --prod --yes --token "$VERCEL_TOKEN")
           else
