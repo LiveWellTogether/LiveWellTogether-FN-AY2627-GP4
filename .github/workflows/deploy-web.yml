@@ -1,0 +1,132 @@
+name: Deploy web
+
+# The web version for iPhone users and testers, hosted on Vercel.
+# Vercel's free plan cannot connect to a private organisation repository, so GitHub builds the
+# site and uploads it with the Vercel CLI instead.
+# - CI passes on main -> production deploy.
+# - pull request to uat -> preview deploy, its link is posted on the pull request.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  pull_request:
+    branches: [uat]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  # Decides whether to deploy, outside any concurrency group. Only the newest main may enter the
+  # production group below, so an older CI run can never cancel a newer deploy and then stop.
+  gate:
+    # Production: only a successful CI run for a push to main in this repository. CI also runs on
+    # pull requests, and a fork's branch can be called main, so the branch filter alone is not enough.
+    # Previews: Dependabot and fork pull requests have no secrets, so they are skipped.
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+    steps:
+      - name: Only deploy the newest main
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          main=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$main" = "$SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $SHA: main has moved on to $main, which deploys next."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.deploy == 'true'
+    concurrency:
+      group: deploy-web-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    env:
+      PRODUCTION: ${{ github.event_name == 'workflow_run' }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Build the web version
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.EXPO_PUBLIC_FIREBASE_API_KEY }}
+          EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
+          EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_APP_ID }}
+        run: |
+          npx expo export -p web
+          cp vercel.json dist/
+          # Upload from outside the Git checkout: the free Vercel plan blocks a deployment whose
+          # Git commit author is not the Vercel account owner.
+          cp -r dist "$RUNNER_TEMP/site"
+
+      - name: Upload to Vercel
+        id: vercel
+        working-directory: ${{ runner.temp }}/site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npx --yes vercel@65.9.0 link --yes --project livewelltogether --token "$VERCEL_TOKEN"
+          # link also downloads the project's Vercel settings into .env.local; never upload them.
+          rm -f .env.local
+          # Build the Vercel output here and upload it ready-made, so Vercel does not build again.
+          if [ "$PRODUCTION" = "true" ]; then target=production; prod=--prod; else target=preview; prod=; fi
+          npx vercel@65.9.0 pull --yes --environment="$target" --token "$VERCEL_TOKEN"
+          npx vercel@65.9.0 build $prod --token "$VERCEL_TOKEN"
+          url=$(npx vercel@65.9.0 deploy --prebuilt $prod --yes --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # Direct links to dynamic routes must open the app, and the security headers must be there.
+      - name: Smoke test the production site
+        if: env.PRODUCTION == 'true'
+        run: |
+          site=https://livewelltogether.vercel.app
+          for path in / /login /recipe/1 /ai-reports/test; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$site$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
+          curl -sI "$site/" | grep -qi '^strict-transport-security:'
+          curl -sI "$site/" | grep -qi '^x-frame-options: DENY'
+
+      - name: Post the preview link
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} \
+            --body "Web preview for ${{ github.event.pull_request.head.sha }}: ${{ steps.vercel.outputs.url }}
+          Previews cannot sign in: the production API only accepts the production web address."
