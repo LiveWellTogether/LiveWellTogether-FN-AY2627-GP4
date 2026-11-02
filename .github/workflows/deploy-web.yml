@@ -13,16 +13,14 @@ on:
   pull_request:
     branches: [uat]
 
-concurrency:
-  group: deploy-web-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
   pull-requests: write
 
 jobs:
-  deploy:
+  # Decides whether to deploy, outside any concurrency group. Only the newest main may enter the
+  # production group below, so an older CI run can never cancel a newer deploy and then stop.
+  gate:
     # Production: only a successful CI run for a push to main in this repository. CI also runs on
     # pull requests, and a fork's branch can be called main, so the branch filter alone is not enough.
     # Previews: Dependabot and fork pull requests have no secrets, so they are skipped.
@@ -35,6 +33,34 @@ jobs:
       (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' &&
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+    steps:
+      - name: Only deploy the newest main
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          main=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$main" = "$SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $SHA: main has moved on to $main, which deploys next."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.deploy == 'true'
+    concurrency:
+      group: deploy-web-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
     env:
       PRODUCTION: ${{ github.event_name == 'workflow_run' }}
       SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
@@ -43,17 +69,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.SHA }}
-          fetch-depth: 0
-
-      # Two quick merges queue up; never let an older CI run deploy over a newer main.
-      - name: Only deploy the newest main
-        if: env.PRODUCTION == 'true'
-        run: |
-          git fetch --quiet origin main
-          if [ "$(git rev-parse origin/main)" != "$SHA" ]; then
-            echo "::error::$SHA is no longer the newest main ($(git rev-parse --short origin/main) deploys next)."
-            exit 1
-          fi
 
       - uses: actions/setup-node@v4
         with:
