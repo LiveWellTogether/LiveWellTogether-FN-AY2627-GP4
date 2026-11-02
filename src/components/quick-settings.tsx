@@ -1,20 +1,21 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { AccessibilitySwitches } from '@/components/accessibility-switches';
-import { Button } from '@/components/button';
-import { ThemedText } from '@/components/themed-text';
-import { LANGUAGE_CHOICES } from '@/constants/profile-options';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useUiScale } from '@/hooks/use-ui-scale';
-import { setLanguage, type LanguageCode } from '@/i18n';
+import { AccessibilitySwitches } from "@/components/accessibility-switches";
+import { ThemePicker } from "@/components/theme-picker";
+import { Button } from "@/components/button";
+import { ThemedText } from "@/components/themed-text";
+import { LANGUAGE_CHOICES } from "@/constants/profile-options";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { useUiScale } from "@/hooks/use-ui-scale";
+import { setLanguage, type LanguageCode } from "@/i18n";
 
-const GLOBE = '\u{1F310}';
+const GLOBE = "\u{1F310}";
 const PANEL_TOP = 64;
 
-type Panel = 'accessibility' | 'language' | null;
+type Panel = "accessibility" | "language" | null;
 
 /**
  * Accessibility ("Aa", top left) and language (globe, top right) buttons for the screens before
@@ -29,8 +30,16 @@ export function QuickSettings() {
   const [panel, setPanel] = useState<Panel>(null);
 
   const currentLanguage =
-    LANGUAGE_CHOICES.find((choice) => choice.value === i18n.language)?.label ?? 'English';
-  const buttonStyle = [styles.button, { minHeight: minTap, borderColor: theme.border, backgroundColor: theme.background }];
+    LANGUAGE_CHOICES.find((choice) => choice.value === i18n.language)?.label ??
+    "English";
+  const buttonStyle = [
+    styles.button,
+    {
+      minHeight: minTap,
+      borderColor: theme.border,
+      backgroundColor: theme.background,
+    },
+  ];
 
   function toggle(next: Exclude<Panel, null>) {
     setPanel((current) => (current === next ? null : next));
@@ -46,7 +55,7 @@ export function QuickSettings() {
       {/* Tapping anywhere else closes the open panel. */}
       {panel ? (
         <Pressable
-          accessibilityLabel={t('common.close')}
+          accessibilityLabel={t("common.close")}
           onPress={() => setPanel(null)}
           style={styles.backdrop}
         />
@@ -55,47 +64,52 @@ export function QuickSettings() {
       <View style={styles.bar} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('quick.open')}
-          accessibilityState={{ expanded: panel === 'accessibility' }}
-          onPress={() => toggle('accessibility')}
-          style={[buttonStyle, styles.accessibilityButton]}>
+          accessibilityLabel={t("quick.open")}
+          accessibilityState={{ expanded: panel === "accessibility" }}
+          onPress={() => toggle("accessibility")}
+          style={[buttonStyle, styles.accessibilityButton]}
+        >
           <ThemedText type="smallBold">Aa</ThemedText>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${t('language.title')}: ${currentLanguage}`}
-          accessibilityState={{ expanded: panel === 'language' }}
-          onPress={() => toggle('language')}
-          style={buttonStyle}>
+          accessibilityLabel={`${t("language.title")}: ${currentLanguage}`}
+          accessibilityState={{ expanded: panel === "language" }}
+          onPress={() => toggle("language")}
+          style={buttonStyle}
+        >
           <ThemedText type="small">{GLOBE}</ThemedText>
           <ThemedText type="smallBold">{currentLanguage}</ThemedText>
-          <ThemedText type="small">{'▾'}</ThemedText>
+          <ThemedText type="small">{"▾"}</ThemedText>
         </Pressable>
       </View>
 
-      {panel === 'accessibility' ? (
+      {panel === "accessibility" ? (
         <View
           style={[
             styles.panel,
             styles.accessibilityPanel,
             { backgroundColor: theme.background, borderColor: theme.border },
-          ]}>
+          ]}
+        >
           <ThemedText type="smallBold" center accessibilityRole="header">
-            {t('quick.accessibility')}
+            {t("quick.accessibility")}
           </ThemedText>
+          <ThemePicker />
           <AccessibilitySwitches />
-          <Button label={t('common.close')} onPress={() => setPanel(null)} />
+          <Button label={t("common.close")} onPress={() => setPanel(null)} />
         </View>
       ) : null}
 
-      {panel === 'language' ? (
+      {panel === "language" ? (
         <View
           style={[
             styles.panel,
             styles.languagePanel,
             { backgroundColor: theme.background, borderColor: theme.border },
-          ]}>
+          ]}
+        >
           {LANGUAGE_CHOICES.map((choice) => {
             const selected = choice.value === i18n.language;
             return (
@@ -108,8 +122,12 @@ export function QuickSettings() {
                   styles.item,
                   { minHeight: minTap },
                   selected && { backgroundColor: theme.backgroundElement },
-                ]}>
-                <ThemedText type="default" style={selected && styles.selectedText}>
+                ]}
+              >
+                <ThemedText
+                  type="default"
+                  style={selected && styles.selectedText}
+                >
                   {selected ? `✓ ${choice.label}` : choice.label}
                 </ThemedText>
               </Pressable>
@@ -127,18 +145,18 @@ const styles = StyleSheet.create({
     zIndex: 5,
   },
   bar: {
-    position: 'absolute',
+    position: "absolute",
     top: Spacing.two,
     left: Spacing.three,
     right: Spacing.three,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     zIndex: 10,
   },
   button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.four,
@@ -148,7 +166,7 @@ const styles = StyleSheet.create({
     minWidth: 48,
   },
   panel: {
-    position: 'absolute',
+    position: "absolute",
     top: PANEL_TOP,
     zIndex: 11,
     gap: Spacing.three,
@@ -168,7 +186,7 @@ const styles = StyleSheet.create({
     padding: Spacing.one,
   },
   item: {
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.two,
   },

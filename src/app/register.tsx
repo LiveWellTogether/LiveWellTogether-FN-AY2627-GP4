@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
+import { AuthButton, AuthDivider } from '@/components/auth-button';
+import { AuthField } from '@/components/auth-field';
+import { AuthFormPanel, AuthLayout } from '@/components/auth-layout';
+import { DashText } from '@/components/dash-text';
 import { LegalModal } from '@/components/legal-modal';
 import { PasswordRules } from '@/components/password-rules';
-import { Screen } from '@/components/screen';
-import { SwitchRow } from '@/components/switch-row';
-import { TextField } from '@/components/text-field';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import type { LegalKind } from '@/content/legal';
@@ -25,9 +25,9 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [healthConsent, setHealthConsent] = useState(false);
+  const [showConsentDetails, setShowConsentDetails] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [legalKind, setLegalKind] = useState<LegalKind | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -38,8 +38,6 @@ export default function RegisterScreen() {
     submitted && !isStrongPassword(password) ? t('register.passwordError') : undefined;
   const confirmError =
     submitted && confirm !== password ? t('register.mismatch') : undefined;
-  // The button stays disabled until both consents are ticked.
-  const consentsGiven = agreedToTerms && healthConsent;
 
   async function run(action: () => Promise<Parameters<typeof afterSignIn>[0]>) {
     setBusy(true);
@@ -56,26 +54,20 @@ export default function RegisterScreen() {
   async function handleSubmit() {
     setSubmitted(true);
     const valid =
-      isValidEmail(email) && isStrongPassword(password) && confirm === password && consentsGiven;
+      isValidEmail(email) && isStrongPassword(password) && confirm === password;
     if (!valid) return;
     await run(() => signUpWithEmail(email, password));
   }
 
-  // Google sign-in also needs both consents, so the user agrees before any account is created.
+  // The agreement notice applies when the user continues with Google.
   async function handleGoogle() {
-    setSubmitted(true);
-    if (!consentsGiven) return;
     await run(() => signInWithGoogleWeb());
   }
 
   return (
-    <Screen
-      title={t('register.title')}
-      subtitle={t('register.subtitle')}
-      hasTabBar={false}
-      showQuickSettings
-      showLogo>
-      <TextField
+    <AuthLayout title={t('register.title')} subtitle={t('register.formIntro')}>
+      <AuthFormPanel>
+      <AuthField
         label={t('register.email')}
         value={email}
         onChangeText={setEmail}
@@ -85,7 +77,7 @@ export default function RegisterScreen() {
         keyboardType="email-address"
         textContentType="emailAddress"
       />
-      <TextField
+      <AuthField
         label={t('register.password')}
         value={password}
         onChangeText={setPassword}
@@ -94,9 +86,13 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         secureTextEntry
         textContentType="newPassword"
+        onFocus={() => setShowRules(true)}
       />
-      <PasswordRules password={password} />
-      <TextField
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: showRules || !!passwordError }} onPress={() => setShowRules((value) => !value)} style={styles.rulesToggle}>
+        <ThemedText type="small" themeColor="accent">{t('register.passwordGuide')} {showRules ? '−' : '+'}</ThemedText>
+      </Pressable>
+      {showRules || passwordError ? <PasswordRules password={password} /> : null}
+      <AuthField
         label={t('register.confirmPassword')}
         value={confirm}
         onChangeText={setConfirm}
@@ -107,77 +103,58 @@ export default function RegisterScreen() {
         textContentType="newPassword"
       />
 
-      <View style={styles.consentRow}>
-        <Switch
-          accessibilityLabel={`${t('register.termsLink')} ${t('register.privacyLink')}`}
-          value={agreedToTerms}
-          onValueChange={setAgreedToTerms}
-          trackColor={{ true: theme.accent, false: theme.border }}
-        />
-        <ThemedText type="small" style={styles.consentText}>
-          {t('register.termsBefore')}
-          <ThemedText
-            type="small"
-            themeColor="accent"
-            accessibilityRole="link"
-            style={styles.link}
-            onPress={() => setLegalKind('terms')}>
-            {t('register.termsLink')}
-          </ThemedText>
-          {t('register.termsMiddle')}
-          <ThemedText
-            type="small"
-            themeColor="accent"
-            accessibilityRole="link"
-            style={styles.link}
-            onPress={() => setLegalKind('privacy')}>
-            {t('register.privacyLink')}
-          </ThemedText>
-          {t('register.termsAfter')}
-        </ThemedText>
-      </View>
-
-      <SwitchRow
-        label={t('register.healthConsent')}
-        value={healthConsent}
-        onValueChange={setHealthConsent}
-      />
+      </AuthFormPanel>
 
       {error ? (
         <ThemedText type="small" themeColor="danger" center accessibilityLiveRegion="polite">
           {error}
         </ThemedText>
       ) : null}
-      <Button label={busy ? t('auth.wait') : t('register.submit')} onPress={() => void handleSubmit()} disabled={!consentsGiven || busy} />
+      <AuthButton label={busy ? t('auth.wait') : t('register.submit')} onPress={() => void handleSubmit()} disabled={busy} />
       {googleSignInAvailable ? (
-        <Button label={t('auth.google')} variant="secondary" onPress={() => void handleGoogle()} disabled={!consentsGiven || busy} />
+        <><AuthDivider /><AuthButton google label={t('auth.google')} onPress={() => void handleGoogle()} disabled={busy} /></>
       ) : null}
 
+      <View style={styles.agreement}>
+      <DashText size={12} color={theme.textSecondary} style={styles.termsNote}>
+        {t('register.continuingBefore')}
+        <DashText size={12} weight="600" color={theme.accent} accessibilityRole="link" style={styles.link} onPress={() => setLegalKind('terms')}>{t('register.termsLink')}</DashText>
+        {t('register.termsMiddle')}
+        <DashText size={12} weight="600" color={theme.accent} accessibilityRole="link" style={styles.link} onPress={() => setLegalKind('privacy')}>{t('register.privacyLink')}</DashText>
+        {t('register.termsAfter')}
+      </DashText>
+      <DashText size={12} color={theme.textSecondary} style={styles.termsNote}>
+        {t('register.continuingHealthBefore')}
+        <DashText size={12} weight="600" color={theme.accent} accessibilityRole="link" style={styles.link} onPress={() => setShowConsentDetails((value) => !value)}>{t('register.healthDataLink')}</DashText>
+        {t('register.continuingHealthAfter')}
+      </DashText>
+      {showConsentDetails ? <DashText size={12} color={theme.textSecondary} style={styles.termsNote}>{t('register.healthConsent')}</DashText> : null}
+
+      </View>
+
       <View style={styles.switchPage}>
-        <ThemedText center>{t('register.haveAccount')}</ThemedText>
-        <TextLink label={t('register.toLogin')} onPress={() => router.replace('/login')} />
+        <ThemedText type="small" themeColor="textSecondary" center>{t('register.haveAccount')}</ThemedText>
+        <TextLink compact label={t('register.toLogin')} onPress={() => router.replace('/login')} />
       </View>
 
       <LegalModal kind={legalKind} onClose={() => setLegalKind(null)} />
-    </Screen>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  consentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  consentText: {
-    flex: 1,
-  },
   link: {
     textDecorationLine: 'underline',
     fontWeight: 700,
   },
   switchPage: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: Spacing.one,
   },
+  agreement: { gap: 8, marginTop: 4 },
+  termsNote: { textAlign: 'center', paddingHorizontal: 8 },
+  rulesToggle: { minHeight: 44, justifyContent: 'center' },
 });

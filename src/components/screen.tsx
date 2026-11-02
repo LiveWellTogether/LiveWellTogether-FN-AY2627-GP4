@@ -25,7 +25,7 @@ type ScreenProps = {
 };
 
 /**
- * Shared page wrapper: white background, safe area, scrolling, max width and spacing for the
+ * Shared page wrapper: themed background, safe area, scrolling, max width and spacing for the
  * tab bar. Titles are centred. Every screen should use this so the layout stays consistent.
  */
 export function Screen({
@@ -38,9 +38,9 @@ export function Screen({
 }: ScreenProps) {
   const { textScale } = useUiScale();
 
-  // On the web the tab bar floats on top, and it grows with the text size.
+  // The floating web tab bar sits at the bottom; reserve enough space for enlarged labels.
   const baseTop = Platform.select({
-    web: hasTabBar ? Spacing.six * textScale : Spacing.four,
+    web: Spacing.four,
     default: Spacing.three,
   });
 
@@ -52,7 +52,7 @@ export function Screen({
             styles.content,
             {
               paddingTop: baseTop + (showQuickSettings ? QUICK_SETTINGS_SPACE : 0),
-              paddingBottom: (hasTabBar ? BottomTabInset : 0) + Spacing.four,
+              paddingBottom: (hasTabBar ? BottomTabInset * textScale : 0) + Spacing.four,
             },
           ]}
           keyboardShouldPersistTaps="handled"

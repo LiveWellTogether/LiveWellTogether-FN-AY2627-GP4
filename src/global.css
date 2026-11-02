@@ -7,3 +7,8 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* AuthField supplies its own accessible reveal control; avoid a second Edge eye. */
+[data-testid='auth-password-field'] input::-ms-reveal {
+  display: none;
+}

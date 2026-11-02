@@ -11,7 +11,14 @@ export function useAfterSignIn() {
 
   return async function afterSignIn(outcome: SessionOutcome): Promise<void> {
     if (outcome.status === 'twoFactor') {
-      router.push({ pathname: '/verify-2fa', params: { challengeId: outcome.challengeId, minutes: String(outcome.expiresInMinutes) } });
+      router.push({
+        pathname: '/verify-2fa',
+        params: {
+          challengeId: outcome.challengeId,
+          minutes: String(outcome.expiresInMinutes),
+          ...(outcome.demoCode ? { demoCode: outcome.demoCode } : {}),
+        },
+      });
       return;
     }
     const remote = await pullProfile();

@@ -1,23 +1,24 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
 
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
-import { ChoiceChips } from '@/components/choice-chips';
-import { Screen } from '@/components/screen';
-import { TextField } from '@/components/text-field';
-import { ThemedText } from '@/components/themed-text';
+import { Button } from "@/components/button";
+import { Card } from "@/components/card";
+import { ChoiceChips } from "@/components/choice-chips";
+import { Screen } from "@/components/screen";
+import { TextField } from "@/components/text-field";
+import { MeasurementField } from "@/components/measurement-field";
+import { ThemedText } from "@/components/themed-text";
 import {
   ACTIVITY_PREFS,
   FREQUENCIES,
   MAIN_GOALS,
   SEX_OPTIONS,
   STEP_GOALS,
-} from '@/constants/profile-options';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+} from "@/constants/profile-options";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import {
   ageFromBirthDate,
   bmi,
@@ -25,11 +26,16 @@ import {
   formatBirthDate,
   isValidBirthDate,
   MIN_AGE,
-} from '@/lib/body';
-import { HEIGHT_RANGE_CM, isInRange, parseOptionalNumber, WEIGHT_RANGE_KG } from '@/lib/validation';
-import { pushProfile } from '@/lib/profile-sync';
-import { useAppState } from '@/state/app-state';
-import { DEFAULT_STEP_GOAL } from '@/types/profile';
+} from "@/lib/body";
+import {
+  HEIGHT_RANGE_CM,
+  isInRange,
+  parseOptionalNumber,
+  WEIGHT_RANGE_KG,
+} from "@/lib/validation";
+import { pushProfile } from "@/lib/profile-sync";
+import { useAppState } from "@/state/app-state";
+import { DEFAULT_STEP_GOAL } from "@/types/profile";
 
 const STEP_COUNT = 2;
 const LAST_STEP = STEP_COUNT - 1;
@@ -49,12 +55,12 @@ type Draft = {
 };
 
 const EMPTY_DRAFT: Draft = {
-  day: '',
-  month: '',
-  year: '',
+  day: "",
+  month: "",
+  year: "",
   sex: [],
-  height: '',
-  weight: '',
+  height: "",
+  weight: "",
   activityPrefs: [],
   weeklyFrequency: [],
   mainGoal: [],
@@ -62,7 +68,11 @@ const EMPTY_DRAFT: Draft = {
 };
 
 function birthParts(draft: Draft) {
-  return { day: Number(draft.day), month: Number(draft.month), year: Number(draft.year) };
+  return {
+    day: Number(draft.day),
+    month: Number(draft.month),
+    year: Number(draft.year),
+  };
 }
 
 function birthDateValid(draft: Draft): boolean {
@@ -73,7 +83,9 @@ function birthDateValid(draft: Draft): boolean {
 function isStepComplete(step: number, draft: Draft): boolean {
   if (step === 0) {
     const { day, month, year } = birthParts(draft);
-    const age = birthDateValid(draft) ? ageFromBirthDate(formatBirthDate(year, month, day)) : undefined;
+    const age = birthDateValid(draft)
+      ? ageFromBirthDate(formatBirthDate(year, month, day))
+      : undefined;
     const height = parseOptionalNumber(draft.height);
     const weight = parseOptionalNumber(draft.weight);
     return (
@@ -102,14 +114,17 @@ export default function ProfileSetupScreen() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
 
-  const steps = t('setup.steps', { returnObjects: true }) as unknown as string[];
+  const steps = t("setup.steps", {
+    returnObjects: true,
+  }) as unknown as string[];
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
   const { day, month, year } = birthParts(draft);
-  const dateFilled = draft.day !== '' && draft.month !== '' && draft.year.length === 4;
+  const dateFilled =
+    draft.day !== "" && draft.month !== "" && draft.year.length === 4;
   const dateOk = birthDateValid(draft);
   const birthDate = dateOk ? formatBirthDate(year, month, day) : undefined;
   const age = ageFromBirthDate(birthDate);
@@ -138,27 +153,30 @@ export default function ProfileSetupScreen() {
     };
     updateProfile(profilePatch);
     void pushProfile(profilePatch);
-    router.replace('/home');
+    router.replace("/home");
   }
 
   return (
     <Screen
       title={steps[step]}
-      subtitle={t('profile.stepOf', { current: step + 1, total: STEP_COUNT })}
-      hasTabBar={false}>
+      subtitle={t("profile.stepOf", { current: step + 1, total: STEP_COUNT })}
+      hasTabBar={false}
+    >
       <ProgressSegments step={step} />
 
       {step === 0 && (
         <>
           <ThemedText type="smallBold" center>
-            {t('setup.birthTitle')}
+            {t("setup.birthTitle")}
           </ThemedText>
           <View style={styles.dateRow}>
             <View style={styles.dateCell}>
               <TextField
-                label={t('setup.day')}
+                label={t("setup.day")}
                 value={draft.day}
-                onChangeText={(value) => update('day', value.replace(/\D/g, '').slice(0, 2))}
+                onChangeText={(value) =>
+                  update("day", value.replace(/\D/g, "").slice(0, 2))
+                }
                 keyboardType="number-pad"
                 maxLength={2}
                 placeholder="DD"
@@ -166,9 +184,11 @@ export default function ProfileSetupScreen() {
             </View>
             <View style={styles.dateCell}>
               <TextField
-                label={t('setup.month')}
+                label={t("setup.month")}
                 value={draft.month}
-                onChangeText={(value) => update('month', value.replace(/\D/g, '').slice(0, 2))}
+                onChangeText={(value) =>
+                  update("month", value.replace(/\D/g, "").slice(0, 2))
+                }
                 keyboardType="number-pad"
                 maxLength={2}
                 placeholder="MM"
@@ -176,9 +196,11 @@ export default function ProfileSetupScreen() {
             </View>
             <View style={styles.dateCellWide}>
               <TextField
-                label={t('setup.year')}
+                label={t("setup.year")}
                 value={draft.year}
-                onChangeText={(value) => update('year', value.replace(/\D/g, '').slice(0, 4))}
+                onChangeText={(value) =>
+                  update("year", value.replace(/\D/g, "").slice(0, 4))
+                }
                 keyboardType="number-pad"
                 maxLength={4}
                 placeholder="YYYY"
@@ -187,57 +209,55 @@ export default function ProfileSetupScreen() {
           </View>
           {dateFilled && !dateOk ? (
             <ThemedText type="small" themeColor="danger" center>
-              {t('setup.birthError')}
+              {t("setup.birthError")}
             </ThemedText>
           ) : null}
           {age !== undefined && !tooYoung ? (
             <ThemedText type="smallBold" themeColor="accent" center>
-              {t('setup.ageResult', { age })}
+              {t("setup.ageResult", { age })}
             </ThemedText>
           ) : null}
           {tooYoung ? (
             <ThemedText type="smallBold" themeColor="danger" center>
-              {t('profile.underAgeNote')}
+              {t("profile.underAgeNote")}
             </ThemedText>
           ) : null}
 
           <ThemedText type="smallBold" center>
-            {t('setup.sexTitle')}
+            {t("setup.sexTitle")}
           </ThemedText>
           <ChoiceChips
             choices={SEX_OPTIONS}
             selected={draft.sex}
-            onChange={(value) => update('sex', value)}
+            onChange={(value) => update("sex", value)}
           />
 
           <ThemedText type="smallBold" center>
-            {t('setup.bodyTitle')}
+            {t("setup.bodyTitle")}
           </ThemedText>
-          <TextField
-            label={t('setup.height')}
+          <MeasurementField
+            kind="height"
             value={draft.height}
-            onChangeText={(value) => update('height', value)}
-            keyboardType="numeric"
+            onChangeText={(value) => update("height", value)}
             error={
-              draft.height !== '' && !isInRange(heightValue, HEIGHT_RANGE_CM)
-                ? t('profile.heightError')
+              draft.height !== "" && !isInRange(heightValue, HEIGHT_RANGE_CM)
+                ? t("profile.heightError")
                 : undefined
             }
           />
-          <TextField
-            label={t('setup.weight')}
+          <MeasurementField
+            kind="weight"
             value={draft.weight}
-            onChangeText={(value) => update('weight', value)}
-            keyboardType="numeric"
+            onChangeText={(value) => update("weight", value)}
             error={
-              draft.weight !== '' && !isInRange(weightValue, WEIGHT_RANGE_KG)
-                ? t('profile.weightError')
+              draft.weight !== "" && !isInRange(weightValue, WEIGHT_RANGE_KG)
+                ? t("profile.weightError")
                 : undefined
             }
           />
 
           <Card>
-            <ThemedText type="smallBold">{t('setup.bmiTitle')}</ThemedText>
+            <ThemedText type="smallBold">{t("setup.bmiTitle")}</ThemedText>
             {bmiValue !== undefined && category ? (
               <>
                 <ThemedText type="title">{bmiValue.toFixed(1)}</ThemedText>
@@ -247,11 +267,11 @@ export default function ProfileSetupScreen() {
               </>
             ) : (
               <ThemedText type="small" themeColor="textSecondary">
-                {t('setup.bmiEmpty')}
+                {t("setup.bmiEmpty")}
               </ThemedText>
             )}
             <ThemedText type="small" themeColor="textSecondary">
-              {t('setup.bmiNote')}
+              {t("setup.bmiNote")}
             </ThemedText>
           </Card>
         </>
@@ -260,51 +280,55 @@ export default function ProfileSetupScreen() {
       {step === 1 && (
         <>
           <ThemedText type="small" themeColor="textSecondary" center>
-            {t('setup.prefsIntro')}
+            {t("setup.prefsIntro")}
           </ThemedText>
           <ThemedText type="smallBold" center>
-            {t('setup.activities')}
+            {t("setup.activities")}
           </ThemedText>
           <ChoiceChips
             multiple
             choices={ACTIVITY_PREFS}
             selected={draft.activityPrefs}
-            onChange={(value) => update('activityPrefs', value)}
+            onChange={(value) => update("activityPrefs", value)}
           />
           <ThemedText type="smallBold" center>
-            {t('setup.frequency')}
+            {t("setup.frequency")}
           </ThemedText>
           <ChoiceChips
             choices={FREQUENCIES}
             selected={draft.weeklyFrequency}
-            onChange={(value) => update('weeklyFrequency', value)}
+            onChange={(value) => update("weeklyFrequency", value)}
           />
           <ThemedText type="smallBold" center>
-            {t('setup.mainGoal')}
+            {t("setup.mainGoal")}
           </ThemedText>
           <ChoiceChips
             choices={MAIN_GOALS}
             selected={draft.mainGoal}
-            onChange={(value) => update('mainGoal', value)}
+            onChange={(value) => update("mainGoal", value)}
           />
           <ThemedText type="smallBold" center>
-            {t('setup.stepGoal')}
+            {t("setup.stepGoal")}
           </ThemedText>
           <ChoiceChips
             choices={STEP_GOALS}
             selected={draft.stepGoal}
-            onChange={(value) => update('stepGoal', value)}
+            onChange={(value) => update("stepGoal", value)}
           />
         </>
       )}
 
       <Button
-        label={step === LAST_STEP ? t('common.finish') : t('common.next')}
+        label={step === LAST_STEP ? t("common.finish") : t("common.next")}
         onPress={handleNext}
         disabled={!isStepComplete(step, draft)}
       />
       {step > 0 && (
-        <Button label={t('common.back')} variant="secondary" onPress={() => setStep(step - 1)} />
+        <Button
+          label={t("common.back")}
+          variant="secondary"
+          onPress={() => setStep(step - 1)}
+        />
       )}
     </Screen>
   );
@@ -323,13 +347,18 @@ function ProgressSegments({ step }: { step: number }) {
 function ProgressSegment({ active }: { active: boolean }) {
   const theme = useTheme();
   return (
-    <View style={[styles.segment, { backgroundColor: active ? theme.accent : theme.border }]} />
+    <View
+      style={[
+        styles.segment,
+        { backgroundColor: active ? theme.accent : theme.border },
+      ]}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   progress: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: Spacing.one,
   },
   segment: {
@@ -338,7 +367,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   dateRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: Spacing.two,
   },
   dateCell: {
