@@ -235,40 +235,52 @@ export default function ProfileSetupScreen() {
           <ThemedText type="smallBold" center>
             {t("setup.bodyTitle")}
           </ThemedText>
-          <MeasurementField
-            kind="height"
-            value={draft.height}
-            onChangeText={(value) => update("height", value)}
-            error={
-              draft.height !== "" && !isInRange(heightValue, HEIGHT_RANGE_CM)
-                ? t("profile.heightError")
-                : undefined
-            }
-          />
-          <MeasurementField
-            kind="weight"
-            value={draft.weight}
-            onChangeText={(value) => update("weight", value)}
-            error={
-              draft.weight !== "" && !isInRange(weightValue, WEIGHT_RANGE_KG)
-                ? t("profile.weightError")
-                : undefined
-            }
-          />
+          {/* Side by side, so the step fits on one phone screen. */}
+          <View style={styles.dateRow}>
+            <View style={styles.dateCell}>
+              <MeasurementField
+                kind="height"
+                value={draft.height}
+                onChangeText={(value) => update("height", value)}
+                error={
+                  draft.height !== "" && !isInRange(heightValue, HEIGHT_RANGE_CM)
+                    ? t("profile.heightError")
+                    : undefined
+                }
+              />
+            </View>
+            <View style={styles.dateCell}>
+              <MeasurementField
+                kind="weight"
+                value={draft.weight}
+                onChangeText={(value) => update("weight", value)}
+                error={
+                  draft.weight !== "" && !isInRange(weightValue, WEIGHT_RANGE_KG)
+                    ? t("profile.weightError")
+                    : undefined
+                }
+              />
+            </View>
+          </View>
 
           <Card>
-            <ThemedText type="smallBold">{t("setup.bmiTitle")}</ThemedText>
             {bmiValue !== undefined && category ? (
-              <>
-                <ThemedText type="title">{bmiValue.toFixed(1)}</ThemedText>
+              <View style={styles.bmiRow}>
+                <ThemedText type="smallBold">{t("setup.bmiTitle")}</ThemedText>
+                <ThemedText type="subtitle" maxFontSizeMultiplier={1.2}>
+                  {bmiValue.toFixed(1)}
+                </ThemedText>
                 <ThemedText type="smallBold" themeColor="accent">
                   {t(`dashboard.bmiCategory.${category}`)}
                 </ThemedText>
-              </>
+              </View>
             ) : (
-              <ThemedText type="small" themeColor="textSecondary">
-                {t("setup.bmiEmpty")}
-              </ThemedText>
+              <>
+                <ThemedText type="smallBold">{t("setup.bmiTitle")}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t("setup.bmiEmpty")}
+                </ThemedText>
+              </>
             )}
             <ThemedText type="small" themeColor="textSecondary">
               {t("setup.bmiNote")}
@@ -375,5 +387,11 @@ const styles = StyleSheet.create({
   },
   dateCellWide: {
     flex: 1.4,
+  },
+  bmiRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    gap: Spacing.two,
   },
 });

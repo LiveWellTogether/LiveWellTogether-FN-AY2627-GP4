@@ -62,7 +62,8 @@ export function Screen({
               <AppLogo size={88} />
             </View>
           ) : null}
-          <ThemedText type="subtitle" center accessibilityRole="header">
+          {/* Page titles are already large, so very large system text grows them less. */}
+          <ThemedText type="subtitle" center accessibilityRole="header" maxFontSizeMultiplier={1.2}>
             {title}
           </ThemedText>
           {subtitle ? (
