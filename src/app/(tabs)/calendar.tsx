@@ -167,7 +167,10 @@ export default function CalendarScreen() {
               dateLabel(to, {
                 day: "numeric",
                 month: "short",
-                year: "numeric",
+                // The year only when it is not this year, so the range fits on one line.
+                ...(to.slice(0, 4) === String(new Date().getFullYear())
+                  ? {}
+                  : { year: "numeric" }),
               })}
           </DashText>
           <Pressable

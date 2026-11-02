@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AccessibilitySwitches } from "@/components/accessibility-switches";
 import { ThemePicker } from "@/components/theme-picker";
@@ -25,6 +26,7 @@ type Panel = "accessibility" | "language" | null;
  */
 export function QuickSettings() {
   const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
   const theme = useTheme();
   const { minTap } = useUiScale();
   const [panel, setPanel] = useState<Panel>(null);
@@ -61,7 +63,8 @@ export function QuickSettings() {
         />
       ) : null}
 
-      <View style={styles.bar} pointerEvents="box-none">
+      {/* Absolute children ignore the safe-area padding, so add the status bar height here. */}
+      <View style={[styles.bar, { top: insets.top + Spacing.two }]} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("quick.open")}
@@ -89,6 +92,7 @@ export function QuickSettings() {
         <View
           style={[
             styles.panel,
+            { top: insets.top + PANEL_TOP },
             styles.accessibilityPanel,
             { backgroundColor: theme.background, borderColor: theme.border },
           ]}
@@ -106,6 +110,7 @@ export function QuickSettings() {
         <View
           style={[
             styles.panel,
+            { top: insets.top + PANEL_TOP },
             styles.languagePanel,
             { backgroundColor: theme.background, borderColor: theme.border },
           ]}
