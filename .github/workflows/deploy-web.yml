@@ -83,11 +83,11 @@ jobs:
           npx --yes vercel@65.9.0 link --yes --project livewelltogether --token "$VERCEL_TOKEN"
           # link also downloads the project's Vercel settings into .env.local; never upload them.
           rm -f .env.local
-          if [ "$PRODUCTION" = "true" ]; then
-            url=$(npx vercel@65.9.0 deploy --prod --yes --token "$VERCEL_TOKEN")
-          else
-            url=$(npx vercel@65.9.0 deploy --yes --token "$VERCEL_TOKEN")
-          fi
+          # Build the Vercel output here and upload it ready-made, so Vercel does not build again.
+          if [ "$PRODUCTION" = "true" ]; then target=production; prod=--prod; else target=preview; prod=; fi
+          npx vercel@65.9.0 pull --yes --environment="$target" --token "$VERCEL_TOKEN"
+          npx vercel@65.9.0 build $prod --token "$VERCEL_TOKEN"
+          url=$(npx vercel@65.9.0 deploy --prebuilt $prod --yes --token "$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
 
