@@ -1058,7 +1058,8 @@ export const en = {
   reminders: {
     title: "Reminders",
     subtitle: "Choose when you would like a nudge.",
-    kind: { meal: "Meals", water: "Water", move: "Exercise" },
+    kind: { checkin: "Daily check-in", meal: "Meals", water: "Water", move: "Exercise" },
+    checkinHint: "Only if you have not checked in that day.",
     time: "Time (HH:MM, 24 hour)",
     timeError: "Use HH:MM, for example 18:30",
     save: "Save reminders",
@@ -1068,6 +1069,10 @@ export const en = {
     unsupported: "Reminders work in the phone app, not in the web version.",
     error: "We could not set the reminders. Please try again.",
     notify: {
+      checkin: {
+        title: "No check-in yet today",
+        body: "Two minutes keeps your streak going.",
+      },
       meal: {
         title: "Time to eat well",
         body: "Log your meal in LiveWellTogether.",

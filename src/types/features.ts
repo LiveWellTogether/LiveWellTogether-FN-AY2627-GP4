@@ -1,4 +1,5 @@
-export type ReminderKind = 'meal' | 'water' | 'move';
+/** `checkin` is the smart reminder: it only fires on days with no check-in yet. */
+export type ReminderKind = 'checkin' | 'meal' | 'water' | 'move';
 
 export type Reminder = {
   kind: ReminderKind;
@@ -8,10 +9,18 @@ export type Reminder = {
 };
 
 export const DEFAULT_REMINDERS: Reminder[] = [
+  { kind: 'checkin', enabled: false, time: '20:00' },
   { kind: 'meal', enabled: false, time: '12:30' },
   { kind: 'water', enabled: false, time: '15:00' },
   { kind: 'move', enabled: false, time: '18:00' },
 ];
+
+/** Saved reminders plus any kind added since they were saved, in the default order. */
+export function withDefaultReminders(saved: Reminder[] | undefined): Reminder[] {
+  return DEFAULT_REMINDERS.map(
+    (fallback) => saved?.find((reminder) => reminder.kind === fallback.kind) ?? fallback,
+  );
+}
 
 export type FamilyMember = {
   id: string;

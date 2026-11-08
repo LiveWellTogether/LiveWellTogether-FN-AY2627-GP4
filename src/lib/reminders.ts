@@ -12,14 +12,41 @@ export function isValidTime(value: string): boolean {
 
 export type ReminderTexts = Record<Reminder['kind'], { title: string; body: string }>;
 
+/** How many days ahead the smart check-in reminder is planned, so it still works if the app stays closed. */
+export const CHECKIN_DAYS_AHEAD = 7;
+
 /**
- * Schedules one daily local notification for each enabled reminder (feature F9).
+ * When the smart check-in reminder should fire: at `time` on each of the next days, but not today
+ * when the user has already checked in, and never at a time that has already passed.
+ */
+export function checkInReminderDates(
+  time: string,
+  now: Date,
+  checkedInToday: boolean,
+  days = CHECKIN_DAYS_AHEAD,
+): Date[] {
+  if (!isValidTime(time)) return [];
+  const [hour, minute] = time.split(':').map(Number);
+  const dates: Date[] = [];
+  for (let offset = 0; offset < days; offset++) {
+    if (offset === 0 && checkedInToday) continue;
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour, minute);
+    if (at > now) dates.push(at);
+  }
+  return dates;
+}
+
+/**
+ * Schedules one daily local notification for each enabled reminder (feature F9), and the smart
+ * check-in reminder for the next days, skipping today once the user has checked in.
  * Local notifications run on the phone, so no server or push token is needed.
  * Reminders are not available on the web version.
  */
 export async function syncReminders(
   reminders: Reminder[],
   texts: ReminderTexts,
+  checkedInToday = false,
+  now = new Date(),
 ): Promise<ReminderSyncResult> {
   if (Platform.OS === 'web') return 'unsupported';
 
@@ -50,6 +77,15 @@ export async function syncReminders(
     await Notifications.cancelAllScheduledNotificationsAsync();
 
     for (const reminder of enabled) {
+      if (reminder.kind === 'checkin') {
+        for (const date of checkInReminderDates(reminder.time, now, checkedInToday)) {
+          await Notifications.scheduleNotificationAsync({
+            content: texts.checkin,
+            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: 'reminders' },
+          });
+        }
+        continue;
+      }
       const [hour, minute] = reminder.time.split(':').map(Number);
       await Notifications.scheduleNotificationAsync({
         content: texts[reminder.kind],

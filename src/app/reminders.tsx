@@ -10,6 +10,8 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { isValidTime, syncReminders, type ReminderSyncResult } from '@/lib/reminders';
+import { reminderTexts } from '@/lib/use-reminder-sync';
+import { useStreak } from '@/lib/use-streak';
 import { useAppState } from '@/state/app-state';
 import type { Reminder, ReminderKind } from '@/types/features';
 
@@ -18,6 +20,7 @@ type Edits = Partial<Record<ReminderKind, Partial<Pick<Reminder, 'enabled' | 'ti
 export default function RemindersScreen() {
   const { t } = useTranslation();
   const { reminders, setReminders } = useAppState();
+  const streak = useStreak();
   const [edits, setEdits] = useState<Edits>({});
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<ReminderSyncResult | null>(null);
@@ -35,12 +38,7 @@ export default function RemindersScreen() {
     if (hasInvalidTime) return;
     setReminders(current);
     setEdits({});
-    const texts = {
-      meal: { title: t('reminders.notify.meal.title'), body: t('reminders.notify.meal.body') },
-      water: { title: t('reminders.notify.water.title'), body: t('reminders.notify.water.body') },
-      move: { title: t('reminders.notify.move.title'), body: t('reminders.notify.move.body') },
-    };
-    setResult(await syncReminders(current, texts));
+    setResult(await syncReminders(current, reminderTexts(t), streak?.checkedInToday ?? false));
   }
 
   const message =
@@ -63,6 +61,11 @@ export default function RemindersScreen() {
             value={reminder.enabled}
             onValueChange={(enabled) => edit(reminder.kind, { enabled })}
           />
+          {reminder.kind === 'checkin' ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('reminders.checkinHint')}
+            </ThemedText>
+          ) : null}
           {reminder.enabled ? (
             <View style={styles.time}>
               <TextField

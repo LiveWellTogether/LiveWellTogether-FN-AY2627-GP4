@@ -19,6 +19,7 @@ import { readJson, writeJson } from "@/lib/storage";
 import {
   DEFAULT_FAMILY,
   DEFAULT_REMINDERS,
+  withDefaultReminders,
   type FamilyGroup,
   type FamilyState,
   type PresetMessageId,
@@ -169,7 +170,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         ...DEFAULT_SETTINGS,
         ...(saved?.settings ?? ui ?? legacy?.settings),
       });
-      setReminders(saved?.reminders ?? DEFAULT_REMINDERS);
+      setReminders(withDefaultReminders(saved?.reminders));
       setFavourites(saved?.favourites ?? []);
       setFamily({ ...DEFAULT_FAMILY, ...saved?.family });
       setCompletedByDate(saved?.completedByDate ?? {});

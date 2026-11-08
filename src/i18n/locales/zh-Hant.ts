@@ -1005,7 +1005,8 @@ export const zhHant: typeof en = {
   reminders: {
     title: "提醒",
     subtitle: "選擇你想在什麼時候收到提醒。",
-    kind: { meal: "餐點", water: "飲水", move: "運動" },
+    kind: { checkin: "每日記錄", meal: "餐點", water: "飲水", move: "運動" },
+    checkinHint: "只會在當天未記錄時提醒你。",
     time: "時間（HH:MM，24 小時制）",
     timeError: "請使用 HH:MM 格式，例如 18:30",
     save: "儲存提醒",
@@ -1014,6 +1015,10 @@ export const zhHant: typeof en = {
     unsupported: "提醒只適用於手機應用程式，網頁版不支援。",
     error: "無法設定提醒，請再試一次。",
     notify: {
+      checkin: {
+        title: "今天還未記錄",
+        body: "花兩分鐘記錄，保持連續記錄日數。",
+      },
       meal: {
         title: "是時候好好吃一餐",
         body: "記得在 LiveWellTogether 記錄你的餐點。",
