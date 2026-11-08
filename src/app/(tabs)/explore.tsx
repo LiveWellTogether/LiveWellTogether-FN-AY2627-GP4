@@ -5,6 +5,7 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { ProgressContent } from "@/components/progress-content";
 import { RecipesList } from "@/components/recipes-list";
 import { TogetherView } from "@/components/together-view";
+import { CareView } from "@/components/care-view";
 import { AiHistory } from "@/components/ai-history";
 import { dashboardColors } from "@/constants/dashboard-theme";
 import { useAppState } from "@/state/app-state";
@@ -42,7 +43,12 @@ export default function ExploreScreen() {
       />
       {section === "progress" ? <ProgressContent /> : null}
       {section === "recipes" ? <RecipesList /> : null}
-      {section === "together" ? <TogetherView /> : null}
+      {section === "together" ? (
+        <>
+          <CareView />
+          <TogetherView />
+        </>
+      ) : null}
       {section === "ai" ? <AiHistory /> : null}
     </Screen>
   );
