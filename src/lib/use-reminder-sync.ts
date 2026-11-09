@@ -20,19 +20,21 @@ export function reminderTexts(t: ReturnType<typeof useTranslation>['t']): Remind
 }
 
 /**
- * Keeps the smart check-in reminder up to date. When today's check-in arrives (or the language
- * changes), the reminders are planned again, so today's check-in reminder is dropped and the user is
- * not reminded about something they have already done.
+ * Keeps the reminders of the signed-in account planned on this phone. They are planned again after
+ * signing in (signing out clears them), when today's check-in arrives (so today's check-in reminder
+ * is dropped) and when the language changes.
  */
 export function useCheckInReminderSync() {
   const { t } = useTranslation();
   const { reminders } = useAppState();
   const streak = useStreak();
+  const anyOn = reminders.some((reminder) => reminder.enabled);
   const checkInOn = reminders.some((reminder) => reminder.kind === 'checkin' && reminder.enabled);
+  // The check-in reminder needs today's status first; the other reminders do not.
   const checkedInToday = streak?.checkedInToday;
 
   useEffect(() => {
-    if (Platform.OS === 'web' || !checkInOn || checkedInToday === undefined) return;
-    void syncReminders(reminders, reminderTexts(t), checkedInToday);
-  }, [reminders, t, checkInOn, checkedInToday]);
+    if (Platform.OS === 'web' || !anyOn || (checkInOn && checkedInToday === undefined)) return;
+    void syncReminders(reminders, reminderTexts(t), checkedInToday ?? false);
+  }, [reminders, t, anyOn, checkInOn, checkedInToday]);
 }

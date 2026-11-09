@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_REMINDERS, withDefaultReminders } from '@/types/features';
-import { CHECKIN_DAYS_AHEAD, checkInReminderDates } from './reminders';
+import { CHECKIN_DAYS_AHEAD, checkInReminderDates, clearReminders } from './reminders';
 
 // vi.mock is hoisted above the imports, so reminders.ts never loads the real react-native.
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
+const cancelAll = vi.fn(async () => undefined);
+vi.mock('expo-notifications', () => ({ cancelAllScheduledNotificationsAsync: cancelAll }));
 
 const at = (d: Date) => `${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
@@ -30,6 +32,13 @@ describe('smart check-in reminder', () => {
 
   it('plans nothing for an invalid time', () => {
     expect(checkInReminderDates('8pm', morning, false)).toEqual([]);
+  });
+});
+
+describe('signing out', () => {
+  it('removes every planned reminder, so the next account on the phone does not get them', async () => {
+    await clearReminders();
+    expect(cancelAll).toHaveBeenCalledTimes(1);
   });
 });
 

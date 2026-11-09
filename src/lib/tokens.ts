@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { clearReminders } from "@/lib/reminders";
 
 const TOKENS_KEY = "lw.tokens";
 const DEVICE_KEY = "lw.deviceId";
@@ -113,6 +114,8 @@ export async function saveTokens(
 
 export async function clearTokens(): Promise<void> {
   await secureRemove(TOKENS_KEY);
+  // The session has ended: the next account on this phone must not get these reminders.
+  await clearReminders();
   sessionListeners.forEach((listener) => listener());
 }
 

@@ -37,6 +37,21 @@ export function checkInReminderDates(
 }
 
 /**
+ * Removes every planned reminder from this phone. Called whenever the session ends (sign out, account
+ * deletion, expired session), so the next person on the phone never gets the previous account's
+ * reminders. After signing in again, the reminders of that account are planned again.
+ */
+export async function clearReminders(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  try {
+    const Notifications = await import('expo-notifications');
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  } catch {
+    // Nothing was planned, or notifications are unavailable: nothing to clear.
+  }
+}
+
+/**
  * Schedules one daily local notification for each enabled reminder (feature F9), and the smart
  * check-in reminder for the next days, skipping today once the user has checked in.
  * Local notifications run on the phone, so no server or push token is needed.
