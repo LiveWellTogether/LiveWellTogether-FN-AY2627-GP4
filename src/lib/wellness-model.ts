@@ -8,7 +8,11 @@ export type MetricType =
   | "dinner"
   | "mood"
   | "energy"
-  | "weightKg";
+  | "weightKg"
+  // From the phone only (Health Connect); shown in the daily log, not in the score.
+  | "kcalBurned"
+  | "distanceM"
+  | "restingHeartRate";
 export type Metric = {
   type: MetricType;
   value: number;
@@ -74,6 +78,9 @@ export const METRIC_UNITS: Record<MetricType, string> = {
   mood: "rating",
   energy: "rating",
   weightKg: "kg",
+  kcalBurned: "kcal",
+  distanceM: "m",
+  restingHeartRate: "bpm",
 };
 export const METRIC_LIMITS: Record<MetricType, [number, number, boolean]> = {
   steps: [0, 200000, true],
@@ -86,6 +93,9 @@ export const METRIC_LIMITS: Record<MetricType, [number, number, boolean]> = {
   mood: [1, 5, true],
   energy: [1, 5, true],
   weightKg: [25, 300, false],
+  kcalBurned: [0, 20000, true],
+  distanceM: [0, 300000, false],
+  restingHeartRate: [20, 250, true],
 };
 export function validMetric(type: MetricType, value: number) {
   const [min, max, integer] = METRIC_LIMITS[type];

@@ -9,13 +9,31 @@ import { useTheme } from "@/hooks/use-theme";
 import { useAppState } from "@/state/app-state";
 import { useWellness } from "@/state/wellness-state";
 import { api } from "@/lib/api";
-import { dateInZone, formatTime, weightFromKg } from "@/lib/units";
-import type { Day, Metric } from "@/lib/wellness-model";
+import { dateInZone, distanceFromKm, formatTime, weightFromKg } from "@/lib/units";
+import { activeKcal, ageFromBirthDate, bmrPerDay, bmrSoFar } from "@/lib/body";
+import type { Day, Metric, MetricType } from "@/lib/wellness-model";
+
+// Daily log order: movement first, then body, sleep, food and feelings.
+const ORDER: MetricType[] = [
+  "steps",
+  "distanceM",
+  "kcalBurned",
+  "activeMinutes",
+  "restingHeartRate",
+  "sleepHours",
+  "waterMl",
+  "breakfast",
+  "lunch",
+  "dinner",
+  "mood",
+  "energy",
+  "weightKg",
+];
 
 export default function CalendarScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const { history } = useAppState();
+  const { history, profile } = useAppState();
   const wellness = useWellness();
   const { cacheDay } = wellness;
   const today = dateInZone(wellness.preferences.timeZone);
@@ -113,7 +131,43 @@ export default function CalendarScreen() {
     meals.length +
     activities.length +
     goals.length;
+  const metrics = [...(day?.metrics ?? [])].sort(
+    (a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type),
+  );
+  // Without calories from a watch, estimate them like the Dashboard does: resting (BMR) plus
+  // walking. Today counts only the part of the day that has passed.
+  const kcalEstimate = (() => {
+    const steps = metrics.find((m) => m.type === "steps")?.value;
+    const age = ageFromBirthDate(profile.birthDate);
+    const height = profile.heightCm ?? 0,
+      weight = profile.weightKg ?? 0;
+    if (
+      steps === undefined ||
+      metrics.some((m) => m.type === "kcalBurned") ||
+      age === undefined ||
+      height <= 0 ||
+      weight <= 0
+    )
+      return null;
+    const bmr = bmrPerDay(weight, height, age, profile.sex);
+    return (
+      (selected === today ? bmrSoFar(bmr) : bmr) +
+      activeKcal(steps, height, weight, profile.sex)
+    );
+  })();
+  const score = day?.score.value ?? null;
   function metricValue(metric: Metric) {
+    if (metric.type === "kcalBurned")
+      return metric.value.toLocaleString() + " " + t("dashboard.kcalUnit");
+    if (metric.type === "restingHeartRate") return metric.value + " bpm";
+    if (metric.type === "distanceM") {
+      const unit = wellness.preferences.distanceUnit;
+      return (
+        distanceFromKm(metric.value / 1000, unit).toFixed(2) +
+        " " +
+        t("wellness.unit." + unit)
+      );
+    }
     if (["breakfast", "lunch", "dinner"].includes(metric.type))
       return t("wellness.meal." + metric.value);
     if (metric.type === "mood" || metric.type === "energy")
@@ -326,7 +380,14 @@ export default function CalendarScreen() {
           </DashText>
         </View>
       ) : null}
-      {day?.metrics.map((metric) => (
+      {score !== null ? (
+        <LogRow
+          title={t("calendarUi.score")}
+          value={score + "/100"}
+          subtitle={t("calendarUi.scoreNote")}
+        />
+      ) : null}
+      {metrics.map((metric) => (
         <LogRow
           key={metric.type}
           title={t("calendarUi.metric." + metric.type)}
@@ -347,6 +408,13 @@ export default function CalendarScreen() {
           )}
         />
       ))}
+      {kcalEstimate !== null ? (
+        <LogRow
+          title={t("calendarUi.kcalEstimate")}
+          value={Math.round(kcalEstimate).toLocaleString() + " " + t("dashboard.kcalUnit")}
+          subtitle={t("calendarUi.kcalEstimateNote")}
+        />
+      ) : null}
       {meals.map((entry) => (
         <LogRow
           key={"meal" + entry.id}

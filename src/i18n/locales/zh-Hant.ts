@@ -22,6 +22,10 @@ export const zhHant: typeof en = {
     localDate: "儲存在此裝置 · 只有日期",
     completed: "已完成",
     veg: "{{count}} 份蔬菜",
+    score: "LiveWell 分數",
+    scoreNote: "根據活動、飲水、飲食、睡眠和心情計算",
+    kcalEstimate: "消耗熱量（估算）",
+    kcalEstimateNote: "根據你的步數、身高、體重和年齡估算",
     note: "健康數據顯示每日各項最新儲存值。本機的餐飲、活動及小目標另行列出；舊有只有日期的記錄不會補上時間。",
     metric: {
       steps: "步數",
@@ -34,6 +38,9 @@ export const zhHant: typeof en = {
       mood: "心情",
       energy: "精神",
       weightKg: "體重",
+      kcalBurned: "消耗熱量",
+      distanceM: "距離",
+      restingHeartRate: "靜止心率",
     },
     meal: {
       recipe: "食譜",

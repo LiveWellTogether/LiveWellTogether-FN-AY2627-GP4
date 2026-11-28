@@ -19,6 +19,10 @@ export const en = {
     localDate: "Saved on this device · date only",
     completed: "Completed",
     veg: "{{count}} veg portions",
+    score: "LiveWell score",
+    scoreNote: "From activity, water, meals, sleep and mood",
+    kcalEstimate: "Calories burned (estimate)",
+    kcalEstimateNote: "Estimated from your steps, height, weight and age",
     note: "Health metrics show the latest saved value for each day. Meal, activity and goal logs saved on this device are listed separately; older date-only records have no time stamp.",
     metric: {
       steps: "Steps",
@@ -31,6 +35,9 @@ export const en = {
       mood: "Mood",
       energy: "Energy",
       weightKg: "Weight",
+      kcalBurned: "Calories burned",
+      distanceM: "Distance",
+      restingHeartRate: "Resting heart rate",
     },
     meal: {
       recipe: "Recipe",

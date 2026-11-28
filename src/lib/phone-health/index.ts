@@ -8,4 +8,5 @@ export const phoneHealth: PhoneHealth = {
   requestAccess: async () => false,
   readDays: async () => [],
   latestHeartRate: async () => null,
+  readSleep: async () => [],
 };
