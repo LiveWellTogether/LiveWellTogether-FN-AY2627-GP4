@@ -14,7 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import type { LegalKind } from '@/content/legal';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { authErrorKey, googleSignInAvailable, signInWithGoogleWeb, signUpWithEmail } from '@/lib/auth';
+import { authErrorKey, googleSignInAvailable, signInWithGoogle, signUpWithEmail } from '@/lib/auth';
 import { useAfterSignIn } from '@/lib/use-after-sign-in';
 import { isStrongPassword, isValidEmail } from '@/lib/validation';
 
@@ -61,7 +61,7 @@ export default function RegisterScreen() {
 
   // The agreement notice applies when the user continues with Google.
   async function handleGoogle() {
-    await run(() => signInWithGoogleWeb());
+    await run(() => signInWithGoogle());
   }
 
   return (

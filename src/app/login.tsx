@@ -11,7 +11,7 @@ import { DashText } from '@/components/dash-text';
 import { TextLink } from '@/components/text-link';
 import { useTheme } from '@/hooks/use-theme';
 import { useUiScale } from '@/hooks/use-ui-scale';
-import { authErrorKey, googleSignInAvailable, signInWithEmail, signInWithGoogleWeb } from '@/lib/auth';
+import { authErrorKey, googleSignInAvailable, signInWithEmail, signInWithGoogle } from '@/lib/auth';
 import { getRememberedEmail, setRememberedEmail } from '@/lib/session';
 import { useAfterSignIn } from '@/lib/use-after-sign-in';
 import { isValidEmail } from '@/lib/validation';
@@ -55,7 +55,7 @@ export default function LoginScreen() {
     if (busy) return;
     setBusy(true);
     setError(undefined);
-    try { await afterSignIn(await signInWithGoogleWeb()); }
+    try { await afterSignIn(await signInWithGoogle()); }
     catch (e) { setError(t(authErrorKey(e))); }
     finally { setBusy(false); }
   }
