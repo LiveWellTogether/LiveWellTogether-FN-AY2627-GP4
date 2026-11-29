@@ -21,8 +21,9 @@ export async function savePhoneSync(account: string, state: PhoneSyncState) {
 }
 
 /**
- * Reads the last 7 days of steps from the phone and uploads them (source "device").
+ * Reads the last 7 days of steps, sleep, calories and resting heart rate from the phone and uploads them (source "device").
  * Uploading the same day again is safe; a value the user typed by hand is kept by the API.
+ * Days without phone sleep data stay open, so the user can type their sleep by hand.
  */
 export async function syncPhoneNow(account: string): Promise<PhoneSyncState> {
   const days = await phoneHealth.readDays(DAYS);
@@ -38,6 +39,23 @@ export async function syncPhoneNow(account: string): Promise<PhoneSyncState> {
           ...(d.distanceM !== undefined ? { distanceM: Math.min(300000, d.distanceM) } : {}),
         })),
       },
+    });
+  // Sleep, calories and resting heart rate, saved as device values (the daily log shows them).
+  const extra = new Map<string, { type: string; value: number }[]>();
+  const add = (date: string, type: string, value: number | undefined) => {
+    if (value !== undefined) extra.set(date, [...(extra.get(date) ?? []), { type, value }]);
+  };
+  for (const d of days) {
+    add(d.date, "kcalBurned", d.kcalBurned === undefined ? undefined : Math.min(20000, d.kcalBurned));
+    add(d.date, "restingHeartRate", d.restingHeartRate);
+  }
+  for (const night of await phoneHealth.readSleep(DAYS)) add(night.date, "sleepHours", night.hours);
+  for (const [date, metrics] of extra)
+    await api("/health/metrics", {
+      method: "PUT",
+      auth: true,
+      accountId: account,
+      body: { date, source: "device", metrics },
     });
   const next: PhoneSyncState = { enabled: true, lastSync: new Date().toISOString(), lastDays: days.length };
   await savePhoneSync(account, next);

@@ -85,7 +85,17 @@ export default function DashboardScreen() {
     const kcalGoal = hasBody
       ? kcalGoalForSteps(stepGoal, heightCm, weightKg, profile.sex)
       : 0;
-    const km = heightCm > 0 ? distanceKm(steps, heightCm, profile.sex) : 0;
+    const phone = (type: string) =>
+      wellness.day?.metrics.find((m) => m.type === type && m.source === "device")?.value;
+    // The watch's own distance when there is one; otherwise estimated from the steps.
+    const phoneDistance = phone("distanceM");
+    const km =
+      phoneDistance !== undefined
+        ? phoneDistance / 1000
+        : heightCm > 0
+          ? distanceKm(steps, heightCm, profile.sex)
+          : 0;
+    const phoneKcal = phone("kcalBurned");
     const resting =
       hasBody && age !== undefined
         ? bmrSoFar(bmrPerDay(weightKg, heightCm, age, profile.sex))
@@ -95,9 +105,15 @@ export default function DashboardScreen() {
       kcal,
       kcalGoal,
       km,
-      total: hasBody && age !== undefined ? resting + kcal : 0,
+      // The watch's total when there is one; otherwise resting plus walking, estimated.
+      total:
+        phoneKcal !== undefined
+          ? phoneKcal
+          : hasBody && age !== undefined
+            ? resting + kcal
+            : 0,
     };
-  }, [snapshot, hasBody, heightCm, weightKg, profile.sex, stepGoal, age]);
+  }, [snapshot, hasBody, heightCm, weightKg, profile.sex, stepGoal, age, wellness.day]);
 
   const points = snapshot?.points ?? [];
   const goals = wellness.day
@@ -311,8 +327,8 @@ export default function DashboardScreen() {
               {
                 key: "heartRate" as const,
                 title: t("dashboard.heartRate"),
-                // Real phone value once phone sync is on; the earlier preview value otherwise.
-                value: heart.enabled ? (heart.bpm?.toString() ?? "—") : "72",
+                // Only a real reading from the phone; the web and phones without sync show a dash.
+                value: heart.bpm?.toString() ?? "—",
                 unit: "bpm",
                 icon: "heart" as const,
                 color: colors.steps,
@@ -326,21 +342,14 @@ export default function DashboardScreen() {
                   { borderRadius: 22, padding: 12, gap: 6 },
                 ]}
               >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 4,
-                  }}
-                >
-                  <MetricInfoTitle
-                    title={item.title}
-                    metric={item.key}
-                    colors={colors}
-                  />
-                  <WellnessIcon name={item.icon} color={item.color} size={18} />
-                </View>
+                {/* Icon above the title: three tiles share a narrow phone screen, so the
+                    title needs the full tile width. */}
+                <WellnessIcon name={item.icon} color={item.color} size={18} />
+                <MetricInfoTitle
+                  title={item.title}
+                  metric={item.key}
+                  colors={colors}
+                />
                 <View
                   style={{
                     flexDirection: "row",

@@ -68,4 +68,6 @@ export const phoneHealth: PhoneHealth = {
       return null;
     }
   },
+  // Sleep from Apple Health is not read yet: the iPhone build needs a paid Apple developer account.
+  readSleep: async () => [],
 };
