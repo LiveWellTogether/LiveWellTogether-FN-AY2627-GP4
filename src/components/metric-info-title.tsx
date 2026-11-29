@@ -39,11 +39,13 @@ export function MetricInfoTitle({
         accessibilityRole="button"
         accessibilityLabel={t("dashboard.metricInfoLabel", { title })}
         accessibilityState={{ expanded: open }}
-        hitSlop={8}
+        // A small button with a large hitSlop: still a 48 point touch area, but it leaves
+        // room for the title in a narrow tile.
+        hitSlop={12}
         onPress={() => setOpen(true)}
         style={({ pressed }) => ({
-          minWidth: 48,
-          minHeight: 48,
+          minWidth: 24,
+          minHeight: 24,
           alignItems: "center",
           justifyContent: "center",
           opacity: pressed ? 0.6 : 1,
