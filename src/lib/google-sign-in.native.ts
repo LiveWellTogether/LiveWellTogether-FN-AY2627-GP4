@@ -27,6 +27,9 @@ function configure() {
 export async function signInToFirebaseWithGoogle(): Promise<boolean> {
   configure();
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+  // Forget the last choice first, so the phone shows its account picker
+  // instead of silently reusing the previous Google account.
+  await GoogleSignin.signOut().catch(() => undefined);
   const response = await GoogleSignin.signIn();
   if (!isSuccessResponse(response)) return false;
   const { idToken } = response.data;
