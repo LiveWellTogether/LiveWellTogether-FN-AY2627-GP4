@@ -2,9 +2,7 @@ import {
   confirmPasswordReset,
   createUserWithEmailAndPassword,
   deleteUser as deleteFirebaseUser,
-  GoogleAuthProvider,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut as firebaseSignOut,
 } from "firebase/auth";
 
@@ -13,6 +11,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import { firebaseAuth } from "@/lib/firebase";
+import {
+  googleSignInSupported,
+  signInToFirebaseWithGoogle,
+  signOutOfGoogle,
+} from "@/lib/google-sign-in";
 import {
   clearTokens,
   getDeviceId,
@@ -24,6 +27,8 @@ import {
 
 export type SessionOutcome =
   | { status: "signedIn" }
+  /** The user closed the Google account picker. */
+  | { status: "cancelled" }
   | {
       status: "twoFactor";
       challengeId: string;
@@ -103,13 +108,13 @@ export async function signInWithEmail(
   return startBackendSession();
 }
 
-/** Google sign-in in a browser. On a phone it needs the development build (planned). */
-export async function signInWithGoogleWeb(): Promise<SessionOutcome> {
-  await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
+/** Google sign-in: a popup on the web, the account picker on a phone. It also creates new accounts. */
+export async function signInWithGoogle(): Promise<SessionOutcome> {
+  if (!(await signInToFirebaseWithGoogle())) return { status: "cancelled" };
   return startBackendSession();
 }
 
-export const googleSignInAvailable = platformName === "web";
+export const googleSignInAvailable = googleSignInSupported;
 
 /** True when this device holds tokens that are still valid, so the user can go straight in. */
 export async function hasSignedInSession(): Promise<boolean> {
@@ -123,8 +128,7 @@ export async function signOutCurrentDevice(): Promise<void> {
       method: "POST",
       body: { refreshToken: stored.refreshToken },
     }).catch(() => undefined);
-  await clearTokens();
-  await firebaseSignOut(firebaseAuth).catch(() => undefined);
+  await clearLocalSession();
 }
 
 /** Only clear this device after the server confirms that every session was revoked. */
@@ -136,6 +140,7 @@ export async function signOutEverywhere(): Promise<void> {
 export async function clearLocalSession(): Promise<void> {
   await clearTokens();
   await firebaseSignOut(firebaseAuth).catch(() => undefined);
+  await signOutOfGoogle().catch(() => undefined);
 }
 
 export type TrustedDevice = {
@@ -169,6 +174,7 @@ export async function deleteAccount(): Promise<void> {
   await clearTokens();
   await deleteFirebaseUser(firebaseAuth.currentUser!).catch(() => undefined);
   await firebaseSignOut(firebaseAuth).catch(() => undefined);
+  await signOutOfGoogle().catch(() => undefined);
 }
 
 /** The answer is the same for every email, so nobody can find out who is registered. */
