@@ -10,6 +10,7 @@ export function useAfterSignIn() {
   const { updateProfile } = useAppState();
 
   return async function afterSignIn(outcome: SessionOutcome): Promise<void> {
+    if (outcome.status === 'cancelled') return;
     if (outcome.status === 'twoFactor') {
       router.push({
         pathname: '/verify-2fa',
