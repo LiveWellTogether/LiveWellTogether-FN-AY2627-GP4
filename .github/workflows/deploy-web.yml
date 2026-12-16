@@ -88,6 +88,8 @@ jobs:
         run: |
           npx expo export -p web
           cp vercel.json dist/
+          # Content-Security-Policy with the hash of Expo's inline script (LT4 risk R11).
+          node scripts/add-web-csp.js dist
           # Upload from outside the Git checkout: the free Vercel plan blocks a deployment whose
           # Git commit author is not the Vercel account owner.
           cp -r dist "$RUNNER_TEMP/site"
@@ -121,6 +123,7 @@ jobs:
           done
           curl -sI "$site/" | grep -qi '^strict-transport-security:'
           curl -sI "$site/" | grep -qi '^x-frame-options: DENY'
+          curl -sI "$site/" | grep -qi '^content-security-policy:'
 
       - name: Post the preview link
         if: github.event_name == 'pull_request'
