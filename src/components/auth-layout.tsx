@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppLogo } from '@/components/app-logo';
@@ -9,11 +9,18 @@ import { DashText } from '@/components/dash-text';
 import { QuickSettings } from '@/components/quick-settings';
 import { useTheme } from '@/hooks/use-theme';
 
+const subscribe = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 /** Soft green authentication backdrop; only the input group has a white panel. */
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
-  const compact = height < 700;
+  // Static web exports have no viewport. Keep the compact markup through hydration.
+  // useWindowDimensions continues to handle subsequent resizes.
+  const hasViewport = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
+  const compact = !hasViewport || height < 700;
   const [keyboard, setKeyboard] = useState(false);
   const [available, setAvailable] = useState(0);
   const [content, setContent] = useState(0);
