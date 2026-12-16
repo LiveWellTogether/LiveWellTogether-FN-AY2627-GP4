@@ -24,5 +24,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Unit tests
         run: npx vitest run
+      - name: Component and store tests
+        run: npm run test:components
       - name: Lint
         run: npx expo lint
