@@ -1,0 +1,85 @@
+{
+  "name": "iPhone SE",
+  "width": 375,
+  "height": 667,
+  "dpr": 2,
+  "rows": [
+    {
+      "id": "intro",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "register",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "validation",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "login",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "reset",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "display",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "chinese",
+      "dims": [
+        375,
+        667,
+        375,
+        1
+      ],
+      "error": "",
+      "errors": []
+    }
+  ]
+}
