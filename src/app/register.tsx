@@ -110,7 +110,7 @@ export default function RegisterScreen() {
           {error}
         </ThemedText>
       ) : null}
-      <AuthButton label={busy ? t('auth.wait') : t('register.submit')} onPress={() => void handleSubmit()} disabled={busy} />
+      <AuthButton testID="register-submit" label={busy ? t('auth.wait') : t('register.submit')} onPress={() => void handleSubmit()} disabled={busy} />
       {googleSignInAvailable ? (
         <><AuthDivider /><AuthButton google label={t('auth.google')} onPress={() => void handleGoogle()} disabled={busy} /></>
       ) : null}

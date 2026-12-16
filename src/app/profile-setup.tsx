@@ -172,6 +172,7 @@ export default function ProfileSetupScreen() {
           <View style={styles.dateRow}>
             <View style={styles.dateCell}>
               <TextField
+                testID="setup-day"
                 label={t("setup.day")}
                 value={draft.day}
                 onChangeText={(value) =>
@@ -184,6 +185,7 @@ export default function ProfileSetupScreen() {
             </View>
             <View style={styles.dateCell}>
               <TextField
+                testID="setup-month"
                 label={t("setup.month")}
                 value={draft.month}
                 onChangeText={(value) =>
@@ -196,6 +198,7 @@ export default function ProfileSetupScreen() {
             </View>
             <View style={styles.dateCellWide}>
               <TextField
+                testID="setup-year"
                 label={t("setup.year")}
                 value={draft.year}
                 onChangeText={(value) =>

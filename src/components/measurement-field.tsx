@@ -42,6 +42,7 @@ function Input({
   );
   return (
     <TextField
+      testID={`setup-${kind}`}
       label={t("dashboard." + kind) + " (" + t("wellness.unit." + unit) + ")"}
       value={text}
       keyboardType="decimal-pad"

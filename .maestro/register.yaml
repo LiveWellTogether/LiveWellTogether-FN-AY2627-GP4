@@ -1,0 +1,29 @@
+appId: com.livewelltogether.app
+name: DV-68 registration
+---
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get Started"
+- tapOn: "Email"
+- inputText: ${MAESTRO_SIGNUP_EMAIL}
+- hideKeyboard
+- tapOn: "Password"
+- inputText: ${MAESTRO_SIGNUP_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Confirm password"
+- tapOn: "Confirm password"
+- inputText: ${MAESTRO_SIGNUP_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "register-submit"
+- tapOn:
+    id: "register-submit"
+- extendedWaitUntil:
+    visible: "Check your email"
+    timeout: 45000
+- assertVisible: "6 digit code"

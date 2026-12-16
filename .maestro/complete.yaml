@@ -1,0 +1,126 @@
+appId: com.livewelltogether.app
+name: DV-68 verification through logout
+---
+# Continue the active challenge without relaunching the app.
+- tapOn:
+    id: "verification-code"
+- inputText: ${MAESTRO_VERIFY_CODE}
+- hideKeyboard
+- tapOn: "Verify"
+- extendedWaitUntil:
+    visible: "About you"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "setup-day"
+- tapOn:
+    id: "setup-day"
+- inputText: "01"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "setup-month"
+- tapOn:
+    id: "setup-month"
+- inputText: "01"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "setup-year"
+- tapOn:
+    id: "setup-year"
+- inputText: "1995"
+- hideKeyboard
+- tapOn: "Female"
+- scrollUntilVisible:
+    element:
+      id: "setup-height"
+- tapOn:
+    id: "setup-height"
+- inputText: "165"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "setup-weight"
+- tapOn:
+    id: "setup-weight"
+- inputText: "60"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Next"
+- tapOn: "Next"
+- assertVisible: "Your preferences"
+- scrollUntilVisible:
+    element: "Walking"
+- tapOn: "Walking"
+- scrollUntilVisible:
+    element: "3 to 4 days a week"
+- tapOn: "3 to 4 days a week"
+- scrollUntilVisible:
+    element: "Stay active"
+- tapOn: "Stay active"
+- scrollUntilVisible:
+    element: "Finish"
+- tapOn: "Finish"
+- extendedWaitUntil:
+    visible: "Today's progress"
+    timeout: 30000
+- assertVisible: "AI Health Analysis"
+- takeScreenshot: dashboard
+- tapOn: "Log"
+- assertVisible: "Daily log"
+# The report window excludes today.
+- tapOn: "${MAESTRO_PREVIOUS_DAY}"
+- scrollUntilVisible:
+    element:
+      text: "Quick check-in"
+      enabled: true
+- tapOn: "Quick check-in"
+- assertVisible: "${MAESTRO_DAY_ISO}.*"
+- tapOn: "[+]250 ml"
+- assertVisible: "Water: 250 ml"
+- scrollUntilVisible:
+    element: "Save"
+- tapOn: "Save"
+- scrollUntilVisible:
+    element: "Saved and synced[.]"
+    timeout: 30000
+- takeScreenshot: synced
+- back
+- tapOn: "Dashboard"
+- tapOn: "AI Health Analysis"
+- extendedWaitUntil:
+    visible: "Before you turn on AI"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "ai-agreement"
+- tapOn:
+    id: "ai-agreement"
+- scrollUntilVisible:
+    element: "Turn on AI"
+- tapOn: "Turn on AI"
+- extendedWaitUntil:
+    visible:
+      text: "Analyse my last 7 days"
+      enabled: true
+    timeout: 30000
+- tapOn: "Analyse my last 7 days"
+- assertVisible: "Only 1 day recorded"
+- tapOn: "Continue"
+- scrollUntilVisible:
+    element: "What we noticed"
+    timeout: 90000
+- scrollUntilVisible:
+    element: "Try this next week"
+- takeScreenshot: report
+- back
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Log out"
+- tapOn: "Log out"
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 30000
+- assertVisible: "Log in"
+- takeScreenshot: logged-out

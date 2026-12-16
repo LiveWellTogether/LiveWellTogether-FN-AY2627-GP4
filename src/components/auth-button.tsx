@@ -5,11 +5,11 @@ import { DashText } from '@/components/dash-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useUiScale } from '@/hooks/use-ui-scale';
 
-export function AuthButton({ label, onPress, disabled, google = false }: { label: string; onPress: () => void; disabled?: boolean; google?: boolean }) {
+export function AuthButton({ testID, label, onPress, disabled, google = false }: { testID?: string; label: string; onPress: () => void; disabled?: boolean; google?: boolean }) {
   const theme = useTheme();
   const { minTap } = useUiScale();
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
       style={({ pressed }) => [styles.button, { minHeight: minTap, backgroundColor: google ? theme.backgroundElement : theme.accent, borderColor: google ? theme.border : theme.accent, opacity: disabled ? 0.45 : pressed ? 0.75 : 1 }]}>
       {google ? <Svg width={20} height={20} viewBox="0 0 24 24" aria-hidden>
         <Path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12V14h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.3Z" />
