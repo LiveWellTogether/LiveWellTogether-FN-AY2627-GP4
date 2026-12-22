@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="medium_phone" tests="1" failures="0" time="33.702" timestamp="2026-12-16T20:30:20">
+    <testcase id="DV68 Android Chrome public pages" name="DV68 Android Chrome public pages" classname="DV68 Android Chrome public pages" file="mobile133.yaml" time="33.686" timestamp="2026-12-16T20:30:20" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

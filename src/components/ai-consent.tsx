@@ -44,7 +44,7 @@ export function AiConsent({
           </DashText>
         </View>
       ))}
-      <SwitchRow label={t("ai.agree")} value={agreed} onValueChange={setAgreed} />
+      <SwitchRow testID="ai-agreement" label={t("ai.agree")} value={agreed} onValueChange={setAgreed} />
       <Button label={t("ai.turnOn")} disabled={!agreed || busy} onPress={onAccept} />
     </View>
   );

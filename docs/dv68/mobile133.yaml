@@ -1,0 +1,28 @@
+appId: com.android.chrome
+name: DV68 Android Chrome public pages
+---
+- openLink: https://livewelltogether.vercel.app/
+- extendedWaitUntil:
+    visible: "Every little step counts[.]"
+    timeout: 20000
+- takeScreenshot: intro
+- tapOn: "Next"
+- assertVisible: "Make it your own[.]"
+- tapOn: "Next"
+- tapOn: "Get Started"
+- assertVisible: "Create your account. Grow healthier habits."
+- scrollUntilVisible:
+    element: "Confirm password"
+- takeScreenshot: registration
+- scrollUntilVisible:
+    element: "Log in"
+- tapOn: "Log in"
+- assertVisible: "Welcome Back"
+- tapOn: "Log in"
+- assertVisible: "Enter a valid email address"
+- assertVisible: "Enter your password"
+- takeScreenshot: validation
+- tapOn: "Forgot password[?]"
+- tapOn: "Send reset link"
+- assertVisible: "Enter a valid email address"
+- takeScreenshot: reset

@@ -64,7 +64,7 @@ export default function VerifyTwoFactorScreen() {
       title={t('twoFactor.title')}
       subtitle={t('twoFactor.subtitle', { minutes: params.minutes ?? '10' })}
       hasTabBar={false}>
-      <TextField
+      <TextField testID="verification-code"
         label={t('twoFactor.code')}
         value={code}
         onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, 6))}

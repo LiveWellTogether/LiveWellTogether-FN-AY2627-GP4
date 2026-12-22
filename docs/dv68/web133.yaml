@@ -1,0 +1,11 @@
+url: https://livewelltogether.vercel.app/
+name: DV68 public web
+---
+- launchApp
+- assertVisible: "Every little step counts[.]"
+- tapOn: "Next"
+- assertVisible: "Make it your own[.]"
+- tapOn: "Next"
+- tapOn: "Get Started"
+- assertVisible: "Confirm password"
+- takeScreenshot: register

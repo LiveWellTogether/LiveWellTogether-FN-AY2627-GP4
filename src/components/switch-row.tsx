@@ -5,18 +5,20 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type SwitchRowProps = {
+  testID?: string;
   label: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
   help?: string;
 };
 
-export function SwitchRow({ label, value, onValueChange, help }: SwitchRowProps) {
+export function SwitchRow({ testID, label, value, onValueChange, help }: SwitchRowProps) {
   const theme = useTheme();
 
   return (
     <View style={styles.row}>
       <Switch
+        testID={testID}
         accessibilityLabel={label}
         value={value}
         onValueChange={onValueChange}
