@@ -1,0 +1,85 @@
+{
+  "name": "Honor 600",
+  "width": 360,
+  "height": 800,
+  "dpr": 3,
+  "rows": [
+    {
+      "id": "intro",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "register",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "validation",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "login",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "reset",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "display",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "chinese",
+      "dims": [
+        360,
+        800,
+        360,
+        1
+      ],
+      "error": "",
+      "errors": []
+    }
+  ]
+}

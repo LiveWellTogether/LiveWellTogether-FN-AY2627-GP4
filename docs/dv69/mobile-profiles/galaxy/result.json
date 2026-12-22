@@ -1,0 +1,85 @@
+{
+  "name": "Samsung Galaxy S20 Ultra",
+  "width": 412,
+  "height": 915,
+  "dpr": 3.5,
+  "rows": [
+    {
+      "id": "intro",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "register",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "validation",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "login",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "reset",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "display",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "chinese",
+      "dims": [
+        412,
+        915,
+        412,
+        1
+      ],
+      "error": "",
+      "errors": []
+    }
+  ]
+}

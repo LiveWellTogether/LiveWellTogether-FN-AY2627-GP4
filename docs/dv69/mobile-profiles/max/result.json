@@ -1,0 +1,85 @@
+{
+  "name": "iPhone 14 Pro Max",
+  "width": 430,
+  "height": 932,
+  "dpr": 3,
+  "rows": [
+    {
+      "id": "intro",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "register",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "validation",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "login",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "reset",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "display",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    },
+    {
+      "id": "chinese",
+      "dims": [
+        430,
+        932,
+        430,
+        1
+      ],
+      "error": "",
+      "errors": []
+    }
+  ]
+}
